@@ -1,0 +1,309 @@
+\documentclass{plantilla}
+
+\materia{Máquinas e Instalaciones Eléctricas}
+\comision{4R2}
+\titulo{Anteproyecto: Control, Protección y Simulación 3D de un Accionamiento Motriz con Siemens LOGO! y Factory I/O}
+\autores{Valentino Rao (Legajo: 402308), Pedro Ernst (Legajo: 400624) \\ Docentes: Cátedra de Máquinas e Instalaciones Eléctricas \\ Departamento de Ingeniería Electrónica --- Facultad Regional Córdoba \\ Universidad Tecnológica Nacional}
+
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, shapes.misc, backgrounds, calc, babel, fit}
+
+\newcommand{\kA}{\,\mathrm{kA}}
+\newcommand{\kVA}{\,\mathrm{kVA}}
+\newcommand{\kVAr}{\,\mathrm{kVAr}}
+\newcommand{\Mbps}{\,\mathrm{Mbps}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Este anteproyecto propone el diseño, especificación técnica y validación en co-simulación virtual de un sistema de control, maniobra y protección para un accionamiento motriz trifásico ($3\kW$, $380\V$) aplicado a una celda de transporte y clasificación de piezas. La propuesta articula el dimensionamiento de alimentadores y protecciones bajo la reglamentación AEA 90364-7-771 con la programación de un autómata Siemens LOGO! enlazado a un gemelo digital 3D en Factory I/O. El desarrollo prescinde de hardware físico, ejecutándose íntegramente en software en una PC host mediante comunicación Ethernet industrial local (protocolo Siemens S7 sobre TCP/IP) y telemetría web, posibilitando una puesta en marcha virtual (\textit{Virtual Commissioning}) segura y de alto valor formativo.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Motor asincrónico trifásico, protecciones eléctricas, AEA 90364, Siemens LOGO!, Factory I/O, Gemelo Digital, Co-simulación, Ethernet S7.
+\end{IEEEkeywords}
+
+\section{Introducción y Justificación}
+En las instalaciones industriales modernas, los accionamientos electromecánicos con motores de inducción trifásicos representan más del $70\%$ del consumo de energía eléctrica de fuerza motriz. La confiabilidad y continuidad operativa de estos sistemas dependen críticamente de dos factores fundamentales: una adecuada coordinación y selectividad de sus protecciones eléctricas ante sobrecargas o fallas de fase, y la incorporación de tecnologías de automatización y comunicación digital que permitan la supervisión en tiempo real sin requerir presencia física constante en el recinto de maniobra.
+
+El presente trabajo se fundamenta directamente en los temas del banco oficial de propuestas de la cátedra de \textbf{Máquinas e Instalaciones Eléctricas} \cite{propuestas_mie}, la cual promueve el uso de autómatas programables y herramientas de simulación avanzada como Factory I/O. Se abordan de manera articulada los contenidos nucleares de la materia:
+\begin{enumerate}[leftmargin=*, noitemsep]
+    \item \textbf{Máquinas Eléctricas:} Especificación de placa, par motriz y comportamiento operativo de un motor asincrónico trifásico tipo jaula de ardilla para tracción de cinta transportadora.
+    \item \textbf{Instalaciones Eléctricas y Protecciones:} Selección coordinada de aparamenta comercial bajo norma AEA 90364 (guardamotor, contactor AC-3 y relé térmico) y verificación de alimentadores.
+    \item \textbf{Automatismos y Co-Simulación Virtual:} Desarrollo de la lógica secuencial en \textbf{LOGO! Soft Comfort} y su vinculación con el gemelo digital en \textbf{Factory I/O} mediante enlace Ethernet local (protocolo S7 sobre TCP/IP), permitiendo la puesta en marcha virtual (\textit{Virtual Commissioning}).
+\end{enumerate}
+
+Al desarrollarse mediante co-simulación interactiva en software, la propuesta elimina los costos de adquisición de materiales de potencia de alta tensión y suprime riesgos de electrocución o rotura destructiva, garantizando factibilidad total para los estudiantes.
+
+\section{Objetivos del Proyecto}
+\subsection{Objetivo General}
+Diseñar, simular y validar el automatismo de control, maniobra y protección de un accionamiento motriz trifásico para una cinta transportadora, utilizando exclusivamente herramientas de software (Siemens LOGO! Soft Comfort y Factory I/O) comunicadas en tiempo real vía Ethernet industrial.
+
+\subsection{Objetivos Específicos}
+\begin{itemize}[leftmargin=*, noitemsep]
+    \item Seleccionar la aparamenta comercial de protección y maniobra bajo reglamentación AEA 90364-7-771 para un motor de $3\kW$ ($380\V$).
+    \item Diseñar el esquema eléctrico unifilar de potencia y comando normalizado (IRAM / IEC).
+    \item Implementar la lógica secuencial y enclavamientos de seguridad en Diagrama de Bloques Funcionales (FBD) en LOGO! Soft Comfort.
+    \item Modelar la celda 3D en Factory I/O y configurar el driver de enlace Ethernet S7 para intercambio de datos en tiempo real.
+    \item Ensayar virtualmente el comportamiento del accionamiento ante arranque directo, paradas de emergencia y sobrecarga térmica.
+\end{itemize}
+
+\section{Especificación del Accionamiento y Protecciones}
+Para el arrastre mecánico de la cinta transportadora de paquetes se adopta un motor asincrónico trifásico industrial tipo jaula de ardilla de 4 polos:
+\begin{itemize}[leftmargin=*, noitemsep]
+    \item Potencia mecánica: $P_n = 3{,}0\kW$ ($4{,}0\mathrm{\,HP}$).
+    \item Tensión nominal: $U_n = 380\V$ ($50\Hz$, conexión estrella Y).
+    \item Corriente nominal absorbida: $I_n = 6{,}60\A$ ($\cos \varphi = 0{,}82$, $\eta = 84\%$).
+    \item Corriente de arranque directo estimada: $I_a \approx 6{,}5 \cdot I_n \approx 42{,}9\A$.
+    \item Alimentador adoptado: Conductor de cobre flexible de $2{,}5\mathrm{\,mm}^2$ (IRAM NM 247-3, $I_z = 16{,}84\A > I_n$), con caída de tensión reglamentaria $\Delta U\% \approx 0{,}55\% \ll 3\%$.
+\end{itemize}
+
+\subsection{Criterio de Selección de Aparamenta y Justificación Técnica}
+En entornos industriales, la distribución eléctrica se organiza jerárquicamente: en el \textbf{Tablero General de Distribución (aguas arriba)} se dispone el interruptor termomagnético de cabecera que protege la línea alimentadora general de la planta y garantiza el seccionamiento bajo norma AEA 90364. 
+
+Consecuentemente, en el \textbf{Tablero Seccional de Fuerza Motriz} no se requiere colocar una termomagnética en serie con la salida individual del motor ni acoplar un relé térmico bimetálico redundante. Se adopta la configuración moderna y normalizada de \textbf{2 componentes (Coordinación Tipo 2 según IEC 60947-4-1)}:
+\begin{enumerate}[leftmargin=*, noitemsep]
+    \item \textbf{Guardamotor Magnetotérmico ($Q_1$):} Unifica la protección contra sobrecargas (disparo térmico bimetálico regulado a $I_n = 6{,}6\A$) y contra cortocircuitos (disparo magnético con poder de corte de $100\kA$), con seccionamiento manual y sensibilidad a falta de fase.
+    \item \textbf{Contactor de Maniobra ($KM_1$):} Conmutación bajo carga en categoría AC-3 comandada por bobina de $24\V_{\text{DC}}$.
+\end{enumerate}
+Para el enlace con el sistema de control, $Q_1$ incorpora un bloque de contactos auxiliares de disparo ($3\text{RV}29$) conectado a la entrada digital $I_4$ del PLC. La Tabla \ref{tab_aparamenta} detalla la aparamenta comercial adoptada (Siemens SIRIUS).
+
+\begin{table}[H]
+\centering
+\caption{Aparamenta de Maniobra y Protección Adoptada}
+\label{tab_aparamenta}
+\vspace{-1mm}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Dispositivo} & \textbf{Referencia Comercial} & \textbf{Rango / Calibre} & \textbf{Función en el Sistema} \\ \midrule
+Guardamotor & Siemens SIRIUS 3RV2011-1HA10 & Ajuste $5{,}5 - 8{,}0\A$ & Prot. integral motor (calibrado $6{,}6\A$, $100\kA$) \\
+Bloque Auxiliar $Q_1$ & Siemens SIRIUS 3RV2901-1E & $1\mathrm{\,NA} + 1\mathrm{\,NC}$ ($24\V_{\text{DC}}$) & Señalización de disparo por falla a PLC \\
+Contactor de Potencia & Siemens SIRIUS 3RT2016-1BB41 & $9\A$ (AC-3 a $400\V$) & Maniobra de fuerza motriz (bobina $24\V_{\text{DC}}$) \\
+Fuente de Comando & Siemens LOGO!Power 6EP3332 & $230\V_{\text{AC}} / 24\V_{\text{DC}}$ ($2{,}5\A$) & Alimentación estabilizada de control y sensores \\
+Protección Comando & Siemens 5SY4202-7 (Curva C) & Bipolar $I_n = 2\A$ ($10\kA$) & Protección de circuito de mando $24\V_{\text{DC}}$ \\
+Autómata (PLC) & Siemens LOGO! 24CE (6ED1052) & $8\mathrm{\,DI} / 4\mathrm{\,DO}$ (Transistor) & Lógica de control FBD y servidor Ethernet S7 \\ \bottomrule
+\end{tabular}
+}
+\end{table}
+
+\section{Esquema Eléctrico de Potencia y Comando}
+La Fig. \ref{fig_esquema_potencia} ilustra la topología del circuito de fuerza motriz trifásica y la interfaz con el autómata Siemens LOGO!.
+
+El circuito de fuerza opera a $380\V_{\text{AC}}$ mediante la cadena directa: Guardamotor $Q_1 \rightarrow$ Contactor $KM_1 \rightarrow$ Motor $M_1$, suprimiendo componentes redundantes. La maniobra se efectúa en tensión de seguridad ($24\V_{\text{DC}}$): las salidas a transistor del PLC comandan la bobina de $KM_1$ ($Q_1$), mientras el contacto auxiliar de disparo de $Q_1$ reporta en tiempo real contingencias de falla a la entrada digital $I_4$.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.92\columnwidth}{!}{
+\begin{tikzpicture}[
+    scale=0.85,
+    font=\sffamily\scriptsize,
+    line width=0.7pt,
+    wire/.style={draw=black!90, line width=0.8pt},
+    pe/.style={draw=green!60!black, line width=0.8pt, dashed},
+    comp/.style={rectangle, draw=black!85, rounded corners=2pt, align=center, minimum width=2.5cm, minimum height=0.65cm},
+    plcbox/.style={rectangle, draw=blue!75!black, fill=blue!5, rounded corners=3pt, align=left, inner sep=6pt}
+]
+
+% PE a la izquierda (x=0.2) terminando en la carcasa
+\draw[pe] (0.2, 5.0) node[above, font=\footnotesize\bfseries] {$PE$} -- (0.2, -0.6) -- (0.7, -0.6);
+
+% Líneas trifásicas L1, L2, L3 (x=0.8, 1.4, 2.0)
+\draw[wire] (0.8, 5.0) node[above, font=\footnotesize\bfseries] {$L_1$} -- (0.8, 4.3);
+\draw[wire] (1.4, 5.0) node[above, font=\footnotesize\bfseries] {$L_2$} -- (1.4, 4.3);
+\draw[wire] (2.0, 5.0) node[above, font=\footnotesize\bfseries] {$L_3$} -- (2.0, 4.3);
+
+% Q1: Guardamotor
+\node[comp, fill=orange!18] (Q1) at (1.4, 3.9) {\textbf{Q1} (Guardamotor $6{,}6\A$)};
+\draw[wire] (0.8, 3.55) -- (0.8, 2.75);
+\draw[wire] (1.4, 3.55) -- (1.4, 2.75);
+\draw[wire] (2.0, 3.55) -- (2.0, 2.75);
+
+% KM1: Contactor
+\node[comp, fill=green!18] (KM1) at (1.4, 2.4) {\textbf{KM1} (Contactor $9\A$, AC-3)};
+\draw[wire] (0.8, 2.05) -- (0.8, 0.4) -- (1.05, 0.0);
+\draw[wire] (1.4, 2.05) -- (1.4, 0.1);
+\draw[wire] (2.0, 2.05) -- (2.0, 0.4) -- (1.75, 0.0);
+
+% Motor Asincrónico M1
+\draw[fill=blue!15, line width=1.1pt] (1.4, -0.6) circle (0.7cm);
+\node[align=center, font=\small\bfseries] at (1.4, -0.6) {M1\\[-1pt]{\scriptsize $3\kW$}};
+\node[below=4pt, font=\scriptsize, color=gray!80!black] at (1.4, -1.35) {Motor Cinta $380\V$};
+
+% Unidad PLC Siemens LOGO! a la derecha (anchor=west en x=5.5)
+\node[plcbox, anchor=west] (plc) at (5.5, 2.3) {
+    \textbf{\color{blue!80!black}Siemens LOGO! 24CE}\\[3pt]
+    $\bullet$ Entrada $I_4 \leftarrow$ Auxiliar Disparo Q1 ($95-96$)\\[2pt]
+    $\bullet$ Salida $Q_1 \rightarrow$ Bobina KM1 (Cinta)\\[2pt]
+    $\bullet$ Entrada $I_3 \leftarrow$ Parada de Emergencia\\[2pt]
+    $\bullet$ Entrada $I_5 \leftarrow$ Sensor Fotoeléctrico $S_1$\\[2pt]
+    $\bullet$ Entrada $I_6 \leftarrow$ Sensor Final de Carrera $S_2$
+};
+
+% Conexiones de comando con flecha (sin cruce)
+\draw[-{Stealth[length=4.5pt, width=3.5pt]}, line width=0.9pt, dashed, orange!85!black] 
+    ($(Q1.east) + (0, 0.0)$) -- ($(plc.west) + (0, 0.65)$) 
+    node[pos=0.48, above=1pt, font=\tiny\bfseries, color=orange!85!black] {Alarma Q1};
+
+\draw[-{Stealth[length=4.5pt, width=3.5pt]}, line width=0.9pt, dashed, red!75!black] 
+    ($(plc.west) - (0, 0.15)$) -- ($(KM1.east) + (0, 0.0)$) 
+    node[pos=0.48, below=1pt, font=\tiny\bfseries, color=red!75!black] {Mando ($24\V$)};
+
+\end{tikzpicture}
+}
+\vspace{-1mm}
+\caption{Diagrama unifilar de potencia del accionamiento motriz (Guardamotor $Q_1$ + Contactor $KM_1$) e interfaz de comando con el autómata Siemens LOGO!.}
+\label{fig_esquema_potencia}
+\end{figure}
+
+\section{Arquitectura del Automatismo en Siemens LOGO!}
+El control secuencial del proceso se implementa en el entorno \textbf{LOGO! Soft Comfort}, configurando un relé programable \textbf{Siemens LOGO! 24CE} cuyos canales de entrada y salida se enlazan digitalmente con la celda en Factory I/O.
+
+\subsection{Tabla de Asignación de Entradas y Salidas}
+La Tabla \ref{tab_io} detalla el mapa de variables de proceso vinculadas entre el programa FBD y la escena virtual.
+
+\begin{table}[H]
+\centering
+\caption{Mapa de Entradas y Salidas Digitales del LOGO!}
+\label{tab_io}
+\vspace{-1mm}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{@{}cclp{3.2cm}@{}}
+\toprule
+\textbf{Canal} & \textbf{Tipo} & \textbf{Identificador} & \textbf{Función en el Proceso} \\ \midrule
+$I_1$ & DI (NA) & Pulsador Marcha Local ($Start$) & Puesta en marcha de la cinta transportadora. \\
+$I_2$ & DI (NC) & Pulsador Parada Local ($Stop$) & Detención normal de la línea de transporte. \\
+$I_3$ & DI (NC) & Parada de Emergencia & Corte inmediato de seguridad (tipo golpe de puño). \\
+$I_4$ & DI (NC) & Auxiliar Disparo Guardamotor $Q_1$ & Apertura inmediata por falla en $Q_1$ ($95-96$). \\
+$I_5$ & DI (NA) & Sensor Fotoeléctrico Entrada ($S_1$) & Detección de arribo de paquete a la cinta. \\
+$I_6$ & DI (NA) & Sensor Fin de Carrera Salida ($S_2$) & Detección de pieza en zona de descarga. \\ \midrule
+$Q_1$ & DO & Bobina Contactor KM1 & Acciona el motor trifásico de la cinta. \\
+$Q_2$ & DO & Baliza Verde (Marcha) & Señalización luminosa de línea operando. \\
+$Q_3$ & DO & Baliza Roja (Falla/Alarma) & Alerta visual por disparo de $Q_1$ o emergencia. \\
+$Q_4$ & DO & Bocina Acústica & Alerta sonora intermitente ante bloqueo de cinta. \\ \bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{Estructura Lógica en LOGO! Soft Comfort}
+En el entorno \textbf{LOGO! Soft Comfort}, el programa se diseña mediante Diagrama de Bloques Funcionales (\textbf{FBD}):
+\begin{itemize}[leftmargin=*, noitemsep]
+    \item \textbf{Condición de Habilitación y Seguridad:} El motor solo puede energizarse si la parada de emergencia $I_3$ está cerrada, el guardamotor $Q_1$ ($I_4$) en estado de reposo y la zona de descarga despejada.
+    \item \textbf{Biestable de Control (Relé Autoenclavador RS):} Set activado por flanco en $I_1$ ($Start$); Reset prioritario activado por $I_2$ ($Stop$), emergencia ($I_3$) o disparo del guardamotor ($I_4$).
+    \item \textbf{Temporizador de Evacuación de Piezas:} Bloque con retardo a la desconexión ($T_{\text{off}} = 2\s$) que, tras pulsar parada $I_2$, mantiene la marcha brevemente para despejar piezas remanentes sobre la cinta.
+    \item \textbf{Seguridad de Rearme Manual:} Todo restablecimiento tras emergencia o disparo en $Q_1$ requiere el rearme del guardamotor y una acción voluntaria del operador sobre $I_1$, inhibiendo arranques intempestivos.
+\end{itemize}
+
+\section{Co-Simulación Virtual: LOGO! Soft Comfort y Factory I/O}
+Al no requerir hardware físico de PLC, la arquitectura de validación se fundamenta en un esquema de \textbf{Co-Simulación en Software (Software-in-the-Loop)}, ejecutado íntegramente en la computadora de trabajo.
+
+\subsection{Arquitectura de Interconexión en Software y Driver S7}
+La Fig. \ref{fig_red_ethernet} ilustra la arquitectura de integración interna en la PC host.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.98\columnwidth}{!}{
+\begin{tikzpicture}[
+    font=\sffamily\scriptsize,
+    app/.style={rectangle, draw=blue!80!black, fill=blue!7, rounded corners=3pt, align=center, line width=0.8pt, minimum width=6.6cm, minimum height=0.85cm},
+    logoapp/.style={rectangle, draw=teal!80!black, fill=teal!7, rounded corners=3pt, align=center, line width=0.8pt, minimum width=6.6cm, minimum height=0.85cm},
+    web/.style={rectangle, draw=orange!80!black, fill=orange!7, rounded corners=3pt, align=center, line width=0.8pt, minimum width=6.6cm, minimum height=0.78cm},
+    host/.style={rectangle, draw=gray!60, fill=gray!3, dashed, rounded corners=4pt, line width=0.7pt, inner xsep=6pt, inner ysep=8pt}
+]
+
+% Nodos de aplicaciones en la PC
+\node[app] (fio) at (0, 2.9) {
+    \textbf{Factory I/O (Gemelo Digital 3D de Planta)}\\
+    \textsf{Simulación cinemática de cinta ($3\kW$), sensores $S_1/S_2$ y botonera virtual}
+};
+
+\node[logoapp] (logo) at (0, 1.5) {
+    \textbf{Siemens LOGO! Soft Comfort (Simulación de PLC)}\\
+    \textsf{Lógica FBD, temporización, enclavamientos y servidor S7 (Puerto TCP 102)}
+};
+
+\node[web] (webbrowser) at (0, 0.0) {
+    \textbf{Navegador Web Local (Telemetría de Planta)}\\
+    \textsf{Servidor HTTP (Puerto 80): réplica de display virtual y registro de alarmas}
+};
+
+% Conexión S7 bidireccional entre Factory I/O y LOGO!
+\draw[{Stealth[length=4.5pt, width=4pt]}-{Stealth[length=4.5pt, width=4pt]}, line width=1.1pt, blue!90!black] 
+    ($(fio.south) - (2.1, 0)$) -- ($(logo.north) - (2.1, 0)$);
+\node[anchor=west, font=\tiny\bfseries, color=blue!90!black] 
+    at ($(fio.south)!0.5!(logo.north) + (-1.8, 0)$) {
+        Enlace S7 Local (\texttt{127.0.0.1:102} / TSAP: \texttt{02.00}) --- Marcas $NI/NQ$
+    };
+
+% Conexión Web descendente entre LOGO! y Navegador Web
+\draw[-{Stealth[length=4.5pt, width=4pt]}, line width=1.1pt, dashed, orange!90!black] 
+    ($(logo.south) - (2.1, 0)$) -- ($(webbrowser.north) - (2.1, 0)$);
+\node[anchor=west, font=\tiny\bfseries, color=orange!90!black] 
+    at ($(logo.south)!0.5!(webbrowser.north) + (-1.8, 0)$) {
+        Telemetría Web HTTP (Puerto 80) --- Monitoreo y Diagnóstico
+    };
+
+% Recuadro PC Host
+\begin{scope}[on background layer]
+    \node[host, fit=(fio) (logo) (webbrowser), inner xsep=6pt, inner ysep=7pt] (boxhost) {};
+    \node[above right=1pt, font=\tiny\bfseries, color=gray!70!black] at (boxhost.north west) {ENTORNO DE EJECUCIÓN (PC HOST - SOFTWARE-IN-THE-LOOP)};
+\end{scope}
+
+\end{tikzpicture}
+}
+\vspace{-1.5mm}
+\caption{Arquitectura de co-simulación virtual en PC: gemelo digital 3D (Factory I/O) enlazado vía socket Ethernet S7 local con LOGO! Soft Comfort y supervisión web.}
+\label{fig_red_ethernet}
+\end{figure}
+
+\subsection{Estrategia de Puesta en Marcha Virtual y Telemetría}
+La co-simulación opera mediante dos mecanismos sincronizados:
+\begin{enumerate}[leftmargin=*, noitemsep]
+    \item \textbf{Intercambio en Tiempo Real (Driver S7 Local):} Factory I/O se comunica con el servidor S7 de LOGO! Soft Comfort vía socket local (\texttt{127.0.0.1}, puerto 102). Las señales de pulsadores y sensores virtuales se transfieren a marcas de red ($NI_1..NI_6$), mientras la salida de comando $Q_1$ acciona la cinta y calcula la dinámica física de colisiones y arrastre.
+    \item \textbf{Telemetría y Supervisión Web:} Mediante el servidor HTTP embebido en LOGO!, se accede desde el navegador web a la réplica virtual del display para monitorear horas de marcha acumuladas, piezas clasificadas y diagnóstico de contingencias sin software adicional.
+\end{enumerate}
+
+\section{Plan de Trabajo por Fases}
+El cronograma de desarrollo se organiza en cuatro fases estructuradas (Tabla \ref{tab_cronograma}), asegurando el cumplimiento de las metas y plazos de la cátedra \cite{propuestas_mie}.
+
+\begin{table}[H]
+\centering
+\caption{Plan de Trabajo Estructurado por Fases}
+\label{tab_cronograma}
+\vspace{-1mm}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{@{}llp{5.1cm}@{}}
+\toprule
+\textbf{Fase} & \textbf{Alcance} & \textbf{Hitos y Entregables Principales} \\ \midrule
+\textbf{Fase 1} & Memoria de Cálculo & Dimensionamiento de motor ($3\kW$), alimentadores y selección de aparamenta comercial (SIRIUS). \\
+\textbf{Fase 2} & Simulación de Potencia & Modelado en CADe\_SIMU, validación de arranque directo, curva de disparo térmico y bloqueo. \\
+\textbf{Fase 3} & Lógica en LOGO! Soft & Programa FBD, temporización de evacuación, enclavamientos y rearme manual seguro. \\
+\textbf{Fase 4} & Gemelo Digital 3D & Escena en Factory I/O, enlace S7 local (NI/NQ), telemetría web e informe final. \\ \bottomrule
+\end{tabular}
+}
+\end{table}
+
+\section{Criterios de Validación Experimental}
+La comprobación del funcionamiento correcto del sistema se sustentará en:
+\begin{enumerate}[leftmargin=*, noitemsep]
+    \item \textbf{Coordinación de Protecciones en CADe\_SIMU:} Verificación de que la corriente de arranque directo ($42{,}9\A$) no provoque el disparo magnético intempestivo del guardamotor $Q_1$, mientras que una sobrecarga prolongada del $120\%$ dispare su elemento térmico antes de sobrecalentar el motor.
+    \item \textbf{Seguridad de Enclavamiento en LOGO! Soft Comfort:} Comprobación de que la cinta se detenga inmediatamente ante la parada de emergencia o disparo de $Q_1$, bloqueando rearranques hasta el rearme manual voluntario.
+    \item \textbf{Puesta en Marcha Virtual en Factory I/O:} Respuesta dinámica del accionamiento motriz ante acumulación de piezas, con latencia de comunicación Ethernet S7 inferior a $50\ms$ y parada física de inercia en menos de $150\ms$.
+\end{enumerate}
+
+\section{Conclusiones}
+La propuesta desarrollada articula sólidamente el cálculo y dimensionamiento de instalaciones motrices según la reglamentación AEA 90364 con las tecnologías modernas de automatización programable, gemelos digitales y redes de comunicación Ethernet industrial.
+
+La adopción de \textbf{Siemens LOGO! Soft Comfort} en co-simulación con \textbf{Factory I/O} materializa las pautas oficiales de la cátedra \cite{propuestas_mie}, logrando un proyecto de alto valor formativo, factibilidad garantizada al $100\%$ en software y costo material nulo. Asimismo, el enfoque adoptado sienta las bases para futuras extensiones curriculares, tales como la incorporación de variadores de velocidad trifásicos o la supervisión en plataformas SCADA e IoT industrial.
+
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{propuestas_mie} Cátedra de Máquinas e Instalaciones Eléctricas, \textit{Plantilla de Guía y Propuestas de Trabajos Finales e Integradores con PLC (Documento Oficial de Cátedra)}, Departamento de Ingeniería Electrónica, Facultad Regional Córdoba, Universidad Tecnológica Nacional, 2026.
+\bibitem{aea90364} Asociación Electrotécnica Argentina, \textit{Reglamentación para la Ejecución de Instalaciones Eléctricas en Inmuebles (AEA 90364-7-771)}, Edición 2006.
+\bibitem{chapman} S. J. Chapman, \textit{Máquinas Eléctricas}, 5ta Edición, McGraw-Hill, 2012.
+\bibitem{siemens_logo} Siemens AG, \textit{Manual del Sistema: LOGO! 8 (A5E33039675-AA)}, 2020.
+\bibitem{factory_io} Real Games, \textit{Factory I/O: Guía de Usuario y Configuración de Drivers de Comunicación con Siemens LOGO!}, 2024.
+\end{thebibliography}
+
+\end{document}
