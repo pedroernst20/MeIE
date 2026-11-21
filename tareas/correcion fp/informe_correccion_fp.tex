@@ -1,0 +1,502 @@
+\documentclass{plantilla}
+
+% Paquetes adicionales y librerías TikZ / PGFPlots
+\usepackage{tabularx}
+\usetikzlibrary{arrows.meta, positioning, calc, babel}
+\spanishplainpercent
+
+% Unidades y símbolos para electrotecnia
+\providecommand{\kvar}{\,\mathrm{kvar}}
+\providecommand{\var}{\,\mathrm{var}}
+\providecommand{\kVA}{\,\mathrm{kVA}}
+\providecommand{\VA}{\,\mathrm{VA}}
+\providecommand{\kHz}{\,\mathrm{kHz}}
+\providecommand{\rpm}{\,\mathrm{rpm}}
+
+% Configuración de nombre para tablas
+\renewcommand{\tablename}{Tabla}
+
+\materia{Máquinas e Instalaciones Eléctricas}
+\comision{4R2}
+
+\titulo{Trabajo Práctico: Corrección del Factor de Potencia}
+
+\autores{Pedro Ernst (Legajo: 400624) \quad-\quad Valentino Rao (Legajo: 402308)}
+
+\begin{document}
+
+\maketitle
+
+\section{Marco Teórico y Formulario}
+
+El factor de potencia ($\mathrm{FP} = \cos\varphi = P/S$) define la fracción de potencia aparente ($S = \sqrt{P^2 + Q^2}$) convertida en trabajo activo útil ($P$). Un $\mathrm{FP}$ bajo exige mayor corriente de línea, incrementando pérdidas por efecto Joule ($3 R I^2$) y caídas de tensión en alimentadores.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.95]
+    % Eje horizontal P
+    \draw[thick, ->, color=blue!80!black] (0,0) -- (4.2,0) node[midway, below=2pt] {$P$};
+    
+    % Vectores S1 y S2
+    \draw[very thick, ->, color=black] (0,0) -- (4.2,3.3) node[midway, above left=-1pt] {$S_1$};
+    \draw[very thick, ->, color=orange!90!black] (0,0) -- (4.2,1.1) node[midway, above] {$S_2$};
+    
+    % Angulos
+    \draw[thick, ->] (0.9,0) arc (0:14.67:0.9) node[midway, right=1pt] {$\varphi_2$};
+    \draw[thick, ->] (1.6,0) arc (0:38.16:1.6) node[midway, right=1pt] {$\varphi_1$};
+    
+    % Catetos verticales
+    \draw[thick, dashed, color=red!80!black] (4.2,0) -- (4.2,1.1) node[midway, left=1pt] {$Q_2$};
+    \draw[very thick, ->, color=green!60!black] (4.2,3.3) -- (4.2,1.1) node[midway, left=2pt] {$Q_C$};
+    
+    % Acotacion externa para Q1
+    \draw[dotted, color=gray] (4.2,3.3) -- (4.9,3.3);
+    \draw[dotted, color=gray] (4.2,0) -- (4.9,0);
+    \draw[thick, <->, color=red!80!black] (4.8,0) -- (4.8,3.3) node[midway, right=1pt] {$Q_1$};
+\end{tikzpicture}
+\caption{Triángulo de potencias y compensación en paralelo con capacitores.}
+\label{fig:triangulo_potencias}
+\end{figure}
+
+La conexión de capacitores en paralelo suministra localmente potencia reactiva en contrafase, manteniendo $P$ constante y reduciendo la reactiva neta ($Q_1 \to Q_2$):
+\begin{equation}
+Q_C = Q_1 - Q_2 = P (\tan\varphi_1 - \tan\varphi_2) \quad [\kvar]
+\end{equation}
+
+Para un banco trifásico a tensión de línea $U_L$ y pulsación $\omega = 2\pi f$, la capacidad por rama según su conexión resulta:
+\begin{equation}
+C_\Delta = \frac{Q_C}{3 \, U_L^2 \, \omega}, \qquad C_Y = 3 \, C_\Delta = \frac{Q_C}{U_L^2 \, \omega}
+\end{equation}
+
+\section{Resolución de Ejercicios de Aula}
+
+\subsection{Ejercicio 1: Cálculo del capacitor para corregir el factor de potencia}
+
+\noindent\textbf{Datos de partida:}
+\begin{itemize}[leftmargin=*]
+    \item Potencia mecánica activa: $P = 15\kW = 15000\W$.
+    \item Tensión de línea (entre fases): $U_L = 400\V$.
+    \item Factor de potencia inicial: $\cos\varphi_1 = 0.70$ (inductivo).
+    \item Factor de potencia objetivo: $\cos\varphi_2 = 0.95$ (inductivo).
+    \item Frecuencia del sistema: $f = 50\Hz$ ($\omega = 2\pi \cdot 50 \approx 314.159\,\mathrm{rad/s}$).
+\end{itemize}
+
+\vspace{0.2cm}
+\noindent\textbf{a) Corriente inicial antes de la corrección ($I_1$):}
+\begin{equation}
+I_1 = \frac{P}{\sqrt{3} \cdot U_L \cdot \cos\varphi_1} = \frac{15000\W}{\sqrt{3} \cdot 400\V \cdot 0.70}
+\end{equation}
+\begin{equation}
+I_1 = \frac{15000}{484.974} \approx 30.93\A
+\end{equation}
+
+\noindent\textbf{b) Valor de la potencia reactiva y capacidad del capacitor:}
+Calculamos los ángulos y tangentes inicial y final:
+\begin{align}
+\varphi_1 &= \arccos(0.70) = 45.573^\circ \implies \tan\varphi_1 = 1.0202 \\
+\varphi_2 &= \arccos(0.95) = 18.195^\circ \implies \tan\varphi_2 = 0.3287
+\end{align}
+
+La potencia reactiva inductiva inicial y la remanente son:
+\begin{align}
+Q_1 &= P \cdot \tan\varphi_1 = 15000\W \cdot 1.0202 \approx 15303\var = 15.30\kvar \\
+Q_2 &= P \cdot \tan\varphi_2 = 15000\W \cdot 0.3287 \approx 4930\var = 4.93\kvar
+\end{align}
+
+La potencia reactiva total a compensar por el banco capacitivo es:
+\begin{equation}
+Q_C = Q_1 - Q_2 = 15303\var - 4930\var = 10373\var = 10.37\kvar
+\end{equation}
+
+Para un banco conectado en \textbf{triángulo} ($\Delta$) a $U_L = 400\V$, la tensión sobre cada elemento es $U_{\text{rama}} = U_L$:
+\begin{equation}
+C_\Delta = \frac{Q_C}{3 \, U_L^2 \, \omega} = \frac{10372.8}{3 \cdot (400\V)^2 \cdot 314.159\,\mathrm{rad/s}}
+\end{equation}
+\begin{equation}
+C_\Delta = \frac{10372.8}{1.50796 \times 10^8} \approx 6.879 \times 10^{-5}\F = 68.79\uF \text{ por rama}
+\end{equation}
+En caso de emplearse conexión en estrella ($Y$), cada rama requeriría $C_Y = 3 \cdot C_\Delta \approx 206.36\uF$. Se adopta triángulo por su menor capacidad unitaria y menor volumen de dieléctrico comercial.
+
+\vspace{0.2cm}
+\noindent\textbf{c) Corriente después de la corrección ($I_2$):}
+\begin{equation}
+I_2 = \frac{P}{\sqrt{3} \cdot U_L \cdot \cos\varphi_2} = \frac{15000\W}{\sqrt{3} \cdot 400\V \cdot 0.95}
+\end{equation}
+\begin{equation}
+I_2 = \frac{15000}{658.179} \approx 22.79\A
+\end{equation}
+
+\noindent\textbf{d) Ahorro en corriente y beneficios de la corrección:}
+La reducción absoluta de corriente en las líneas de acometida es:
+\begin{equation}
+\Delta I = I_1 - I_2 = 30.93\A - 22.79\A = 8.14\A
+\end{equation}
+lo que representa una disminución porcentual directa de:
+\begin{equation}
+\% \Delta I = \frac{8.14\A}{30.93\A} \cdot 100 \approx 26.32\,\%
+\end{equation}
+\textbf{Discusión técnica:} Las pérdidas Joule en los alimentadores son cuadráticas con la corriente ($P_{\text{cu}} \propto I^2$). Al reducirse la corriente un $26.32\,\%$, las pérdidas se reducen a:
+\begin{equation}
+\left(\frac{22.79}{30.93}\right)^2 \approx 0.543 \implies 45.7\,\% \text{ de reducción en pérdidas}
+\end{equation}
+Adicionalmente, se minimizan las caídas de tensión en bornes del motor, se libera capacidad térmica en el transformador de distribución y se erradican los recargos tarifarios.
+
+\subsection{Ejercicio 2: Análisis de costos en la corrección del factor de potencia}
+
+\noindent\textbf{Datos de partida:}
+\begin{itemize}[leftmargin=*]
+    \item Demanda de potencia activa media: $P = 50\kW$.
+    \item Factor de potencia actual: $\cos\varphi_1 = 0.60$ (inductivo).
+    \item Factor de potencia objetivo: $\cos\varphi_2 = 0.90$.
+    \item Costo de la energía activa: $\$250/\kWh$.
+    \item Penalización por bajo factor de potencia: $\$150/\kvar$ mensual.
+\end{itemize}
+
+\vspace{0.2cm}
+\noindent\textbf{a) Potencia reactiva actual ($Q_1$):}
+\begin{align}
+\sin\varphi_1 &= \sqrt{1 - 0.60^2} = 0.80 \\
+\tan\varphi_1 &= \frac{\sin\varphi_1}{\cos\varphi_1} = \frac{0.80}{0.60} = \frac{4}{3} \approx 1.3333
+\end{align}
+\begin{equation}
+Q_1 = P \cdot \tan\varphi_1 = 50\kW \cdot 1.3333 \approx 66.67\kvar
+\end{equation}
+La potencia aparente actual del establecimiento es $S_1 = 50\kW / 0.60 \approx 83.33\kVA$.
+
+\vspace{0.2cm}
+\noindent\textbf{b) Potencia reactiva requerida para alcanzar $\cos\varphi_2 = 0.90$ ($Q_2$):}
+\begin{equation}
+\varphi_2 = \arccos(0.90) = 25.842^\circ \implies \tan\varphi_2 \approx 0.4843
+\end{equation}
+\begin{equation}
+Q_2 = P \cdot \tan\varphi_2 = 50\kW \cdot 0.4843 \approx 24.22\kvar
+\end{equation}
+La potencia reactiva que debe suministrar el banco de condensadores es:
+\begin{equation}
+Q_C = Q_1 - Q_2 = 66.67\kvar - 24.22\kvar = 42.45\kvar
+\end{equation}
+
+\noindent\textbf{c) Estimación del costo mensual por penalización actual:}
+En los esquemas tarifarios de distribución eléctrica, la penalización se liquida sobre el exceso de reactiva no admitido o sobre el volumen de reactiva facturado:
+\begin{itemize}[leftmargin=*]
+    \item Si la penalización grava la \textbf{potencia reactiva inductiva total registrada} ($Q_1$):
+    \begin{equation}
+    \begin{aligned}
+    \text{Costo}_{\text{penaliz}} &= 66.67\kvar \times \$150/\kvar \\
+    &= \$10000.50 \approx \$10000/\text{mes}
+    \end{aligned}
+    \end{equation}
+    \item Si se penaliza el \textbf{excedente por encima del umbral reglamentario} ($\Delta Q = Q_C = 42.45\kvar$):
+    \begin{equation}
+    \begin{aligned}
+    \text{Costo}_{\text{exceso}} &= 42.45\kvar \times \$150/\kvar \\
+    &= \$6367.50/\text{mes}
+    \end{aligned}
+    \end{equation}
+\end{itemize}
+
+\noindent\textbf{d) Ahorro mensual al corregir a $\cos\varphi = 0.90$:}
+Al incorporar el banco de $42.45\kvar$, la instalación opera dentro de los límites normalizados ($\cos\varphi \ge 0.90$), suprimiendo la penalización en su totalidad:
+\begin{equation}
+\text{Ahorro directo mensual} = \$6367.50 \text{ a } \$10000.50/\text{mes}
+\end{equation}
+Este ahorro garantiza un período de amortización (\textit{payback}) sumamente corto para el banco de condensadores (típicamente inferior a 6--12 meses).
+
+\vspace{0.1cm}
+\noindent\textit{Nota sobre el costo de energía activa ($\$250/\kWh$):} El costo directo facturado por consumo de energía activa no se altera en el análisis ideal puesto que la potencia activa media demandada por el proceso se mantiene constante ($P = 50\kW$). Sin embargo, la corrección aporta un ahorro adicional indirecto en la factura de energía activa al reducir la corriente de línea de $120.28\A$ a $80.19\A$, lo que disminuye las pérdidas térmicas por efecto Joule ($\Delta P_{\text{cu}} = 3 R (I_1^2 - I_2^2)$) en los conductores internos de la planta aguas abajo del medidor general.
+
+\subsection{Ejercicio 3: Selección de capacitores estándar}
+
+\noindent\textbf{Datos de partida:}
+\begin{itemize}[leftmargin=*]
+    \item Potencia aparente del sistema: $S_1 = 30\kVA$.
+    \item Factor de potencia inicial: $\cos\varphi_1 = 0.80$ (inductivo).
+    \item Tensión de línea nominal: $U_L = 480\V$ trifásica, $f = 50\Hz$.
+    \item Factor de potencia deseado: $\cos\varphi_2 = 0.95$.
+\end{itemize}
+
+\vspace{0.2cm}
+\noindent\textbf{a) Potencia reactiva actual y remanente requerida:}
+\begin{equation}
+P = S_1 \cdot \cos\varphi_1 = 30\kVA \cdot 0.80 = 24\kW
+\end{equation}
+\begin{equation}
+Q_1 = S_1 \cdot \sin\varphi_1 = 30\kVA \cdot 0.60 = 18\kvar
+\end{equation}
+Para $\cos\varphi_2 = 0.95$ ($\tan\varphi_2 = 0.3287$):
+\begin{equation}
+Q_2 = P \cdot \tan\varphi_2 = 24\kW \cdot 0.3287 \approx 7.89\kvar
+\end{equation}
+La reactiva de compensación requerida es:
+\begin{equation}
+Q_C = Q_1 - Q_2 = 18\kvar - 7.89\kvar = 10.11\kvar
+\end{equation}
+
+\noindent\textbf{b) Valor total de capacidad necesaria:}
+Considerando conexión en triángulo ($\Delta$) a $U_L = 480\V$ y $f = 50\Hz$:
+\begin{equation}
+C_\Delta = \frac{Q_C}{3 \, U_L^2 \, \omega} = \frac{10111.6\var}{3 \cdot (480\V)^2 \cdot 314.159\,\mathrm{rad/s}}
+\end{equation}
+\begin{equation}
+C_\Delta = \frac{10111.6}{2.17147 \times 10^8} \approx 4.657 \times 10^{-5}\F = 46.57\uF \text{ por rama}
+\end{equation}
+Si la solicitud del enunciado se interpreta como la capacidad total equivalente del banco o su dimensionamiento en estrella ($Y$):
+\begin{equation}
+C = C_Y = \frac{Q_C}{U_L^2 \, \omega} = 3 \cdot C_\Delta \approx 139.70\uF
+\end{equation}
+(en triángulo cada rama requiere $C_\Delta = 46.57\uF$, mientras que en estrella cada rama requiere $C_Y = 139.70\uF$; para una red de $60\Hz$, resultaría $C_\Delta \approx 38.81\uF$ y $C_Y \approx 116.42\uF$).
+
+\vspace{0.2cm}
+\noindent\textbf{c) Selección de capacitores estándar de mercado:}
+Los fabricantes normalizados de celdas capacitivas trifásicas (marcas como WEG, Schneider Electric Varplus, Leyden, TDK/Epcos) proveen módulos autorregenerables en potencias nominales discretas: $2.5$, $5.0$, $7.5$, $10.0$, $12.5$ y $15.0\kvar$.
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Selección adoptada:} Se escoge una unidad modular trifásica estándar de \textbf{$10\kvar$ a $480\V$} (o alternativamente dos módulos en paralelo de $5\kvar$).
+    \item \textbf{Verificación:} Al inyectar $Q_C = 10\kvar$, la reactiva neta queda en $Q_{\text{real}} = 18 - 10 = 8\kvar$. El nuevo factor de potencia resulta:
+    \begin{equation}
+    \tan\varphi_{\text{real}} = \frac{8\kvar}{24\kW} = 0.3333 \implies \cos\varphi_{\text{real}} \approx 0.9487 \approx 0.95
+    \end{equation}
+    lo cual satisface de manera exacta y económica el requerimiento de diseño.
+\end{itemize}
+
+\vspace{0.2cm}
+\noindent\textbf{d) Parámetros críticos para margen de seguridad:}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Tensión nominal ($U_n$):} Debe especificarse una tensión de catálogo superior a la tensión de la red (típicamente $525\V$ para redes de $480\V$) para soportar fluctuaciones sostenidas y el efecto Ferranti interno originado por la inyección capacitiva.
+    \item \textbf{Resistencia a sobrecorrientes ($I_{\max}$):} Los capacitores deben soportar al menos $1.3\text{--}1.5 \cdot I_n$ de corriente eficaz continua (norma IEC 60831-1/2) debido a la amplificación provocada por corrientes armónicas de red.
+    \item \textbf{Resistencias de descarga internas:} Obligatorias por seguridad del personal y para evitar reconexiones en contrafase, reduciendo la tensión residual a menos de $50\V$ en un lapso inferior a 60 segundos tras el corte.
+    \item \textbf{Sistema de seguridad contra sobrepresión:} Envolvente de aluminio con fusible mecánico o membrana expansible que desconecta las tres fases internamente en caso de degradación irreversible del dieléctrico antes de una falla catastrófica.
+\end{enumerate}
+
+\subsection{Ejercicio 4: Medición del factor de potencia con instrumental}
+
+\noindent\textbf{Datos de partida:}
+\begin{itemize}[leftmargin=*]
+    \item Vatímetro (potencia activa real): $P = 525\W$.
+    \item Voltímetro (tensión eficaz): $V = 220\V$.
+    \item Amperímetro (corriente eficaz): $I = 3\A$.
+\end{itemize}
+
+\vspace{0.2cm}
+\noindent\textbf{a) Potencia aparente ($S$):}
+\begin{equation}
+S = V \cdot I = 220\V \times 3\A = 660\VA
+\end{equation}
+
+\noindent\textbf{b) Potencia reactiva ($Q$):}
+Aplicando el teorema de Pitágoras en el triángulo de potencias:
+\begin{align}
+Q &= \sqrt{S^2 - P^2} = \sqrt{(660\VA)^2 - (525\W)^2} \\
+&= \sqrt{159975} \approx 399.97\var \approx 400\var \text{ (inductiva)}
+\end{align}
+
+\noindent\textbf{c) Factor de potencia ($\cos\varphi$):}
+\begin{equation}
+\cos\varphi = \frac{P}{S} = \frac{525\W}{660\VA} \approx 0.7955 \approx 0.80 \text{ (inductivo)}
+\end{equation}
+
+\section{Cuestionario Teórico}
+
+\subsection{1. ¿Qué es el factor de potencia y su importancia?}
+Es el cociente entre la potencia activa ($P$, transformada en trabajo útil) y la potencia aparente ($S$, total suministrada por la red), es decir $\mathrm{FP} = P/S = \cos\varphi$ en régimen senoidal. Es crucial porque cuantifica la eficiencia energética del transporte y consumo eléctrico. Un valor alto ($\ge 0.95$) garantiza corrientes mínimas para la misma potencia mecánica o térmica, optimizando el rendimiento de generadores, transformadores y conductores.
+
+\subsection{2. Factor de potencia inductivo vs. capacitivo}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Inductivo ($\varphi > 0$):} La onda de corriente atrasa temporalmente respecto a la onda de tensión. Se presenta en receptores con devanados electromagnéticos (motores asíncronos, transformadores, reactancias). Demanda potencia reactiva de la red ($Q > 0$).
+    \item \textbf{Capacitivo ($\varphi < 0$):} La corriente adelanta a la tensión. Se produce ante la inserción de bancos de condensadores o líneas de cables subterráneos de gran extensión operando en vacío. Absorbe potencia reactiva capacitiva ($Q < 0$), lo que equivale a suministrar o inyectar potencia reactiva a la red (compensando la demanda reactiva inductiva de las bobinas).
+\end{itemize}
+
+\subsection{3. Impacto de un factor de potencia bajo en la eficiencia}
+Al ser $I = P / (\sqrt{3} U_L \cos\varphi)$, si $\cos\varphi$ disminuye, la corriente aumenta proporcionalmente para la misma potencia activa. Como las pérdidas térmicas varían con el cuadrado de la corriente ($I^2 R$), un FP degradado dispara las pérdidas disipativas, produce caídas de tensión excesivas a lo largo de las canalizaciones y disminuye el rendimiento global de toda la cadena de suministro.
+
+\subsection{4. Corrección mediante capacitores y puntos de instalación}
+Se realiza conectando condensadores en paralelo que actúan como generadores locales de corriente reactiva en cuadratura adelantada. Se implementa en tres niveles:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Individual (en bornes de la carga):} El capacitor se conmuta solidario a la carga (ej. motor). Es la opción más eficiente ya que alivia térmicamente toda la instalación interna, aunque su costo global es mayor.
+    \item \textbf{Por grupos o sectores:} Se ubica en subtableros seccionales que alimentan conjuntos de máquinas con régimen similar de funcionamiento.
+    \item \textbf{Centralizada:} Se instala un banco automático con relé varimétrico en el Tablero General de Baja Tensión (TGBT). Permite aprovechar el factor de simultaneidad, reduciendo los $\kvar$ totales instalados, aunque no alivia las líneas internas aguas abajo.
+\end{itemize}
+
+\subsection{5. Consecuencias de sobrecompensar el factor de potencia}
+Sobrecompensar ($\cos\varphi$ capacitivo) introduce graves riesgos:
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Sobretensión permanente:} Incremento de tensión por efecto Ferranti en barras del tablero.
+    \item \textbf{Autoexcitación de motores:} Al desconectar un motor con capacitor en paralelo, la inercia mecánica lo hace operar como generador asíncrono, produciendo sobretensiones destructivas sobre los devanados.
+    \item \textbf{Resonancia armónica:} El banco puede coincidir con frecuencias de armónicos generados por variadores o rectificadores, destruyendo dieléctricos.
+    \item \textbf{Penalizaciones adicionales:} Las distribuidoras penalizan severamente la inyección de energía reactiva capacitiva hacia la red pública.
+\end{enumerate}
+
+\subsection{6. Cargas causantes de bajo factor de potencia}
+Cargas con circuitos magnéticos excitados por CA: motores asíncronos (especialmente trabajando a media carga o en vacío, donde $\cos\varphi$ puede caer a $0.15\text{--}0.30$), transformadores sobredimensionados, balastos electromagnéticos para iluminación de descarga, soldadoras por arco y hornos de inducción.
+
+\subsection{7. Cálculo de la potencia reactiva}
+En sistemas senoidales equilibrados:
+\begin{align}
+\text{Monofásico:} \quad Q &= U \cdot I \cdot \sin\varphi = \sqrt{S^2 - P^2} = P \cdot \tan\varphi \\
+\text{Trifásico:} \quad Q &= \sqrt{3} \cdot U_L \cdot I \cdot \sin\varphi = \sqrt{S^2 - P^2}
+\end{align}
+Con mediciones de $V$, $I$ y vatímetro ($P$): $Q = \sqrt{(U I)^2 - P^2}$.
+
+\subsection{8. Ventajas económicas para una empresa}
+\begin{itemize}[leftmargin=*]
+    \item Supresión inmediata de multas y recargos por energía reactiva en la factura eléctrica.
+    \item Acceso a bonificaciones porcentuales en tarifa si $\cos\varphi \ge 0.95$.
+    \item Ahorro en la factura por reducción de potencia aparente demandada contratada ($\kVA$).
+    \item Menor disipación de energía por pérdidas Joule internas facturadas en el medidor general.
+    \item Postergación de costosas inversiones de ampliación en transformadores y conductores.
+\end{itemize}
+
+\subsection{9. Capacitores fijos vs. relés varimétricos}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Capacitores fijos:} Conectados permanentemente o mediante el contactor del propio motor. Simples y económicos, aptos para compensación en vacío de transformadores o cargas de marcha ininterrumpida. Inadecuados para cargas variables por riesgo de sobrecompensación.
+    \item \textbf{Relés varimétricos (bancos automáticos):} Controladores digitales con microprocesador que leen tensión y corriente (mediante TI), calculan el $\cos\varphi$ instantáneo y conectan/desconectan secuencialmente escalones de capacitores según la necesidad de la planta.
+\end{itemize}
+
+\subsection{10. Influencia de la frecuencia en la capacidad}
+La potencia reactiva generada por un condensador responde a:
+\begin{equation}
+Q_C = U^2 \cdot \omega C = U^2 \cdot (2\pi f) \cdot C \implies C = \frac{Q_C}{U^2 \cdot 2\pi f}
+\end{equation}
+La capacidad requerida es inversamente proporcional a la frecuencia. En sistemas de $60\Hz$, se requiere un $16.7\,\%$ menos de capacidad en microfaradios que en $50\Hz$ para la misma potencia reactiva a igual tensión. Si la frecuencia disminuye, la reactiva entregada por un capacitor fijo cae linealmente.
+
+\subsection{11. Formas de onda de tensión y corriente en el tiempo}
+En la Fig.~\ref{fig:ondas_compensacion} se presentan las formas de onda en el dominio del tiempo ($f = 50\Hz$, período $T = 20\ms$) para ambos estados operativos:
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Antes de compensar (arriba):} Carga inductiva con $\cos\varphi_1 = 0.70$. La corriente $i_1(t)$ presenta una amplitud elevada ($I_{m1} = 1.15\,\mathrm{p.u.}$) y un pronunciado atraso temporal $\Delta t_1 = \frac{\varphi_1}{\omega} = \frac{45.57^\circ}{360^\circ} \times 20\ms \approx 2.53\ms$ respecto a $v(t)$.
+    \item \textbf{Después de compensar (abajo):} Tras la inyección de $Q_C$, el factor de potencia se eleva a $\cos\varphi_2 = 0.95$. La amplitud de la corriente de red disminuye un $26.3\,\%$ ($I_{m2} \approx 0.85\,\mathrm{p.u.}$) y el desfase se reduce drásticamente a $\Delta t_2 = \frac{18.19^\circ}{360^\circ} \times 20\ms \approx 1.01\ms$, alineándose casi en fase con la tensión.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    name=plot_antes,
+    width=0.98\columnwidth,
+    height=3.8cm,
+    xmin=0, xmax=20,
+    ymin=-1.35, ymax=1.35,
+    ylabel={Normalizado (p.u.)},
+    title={\textbf{a) Circuito antes de compensar} ($\cos\varphi_1 = 0.70$, $\varphi_1 = 45.6^\circ$ en atraso)},
+    title style={font=\scriptsize, yshift=-0.15cm},
+    grid=both,
+    grid style={line width=.1pt, draw=gray!25},
+    major grid style={line width=.2pt, draw=gray!50},
+    legend style={at={(0.98,0.95)}, anchor=north east, font=\tiny},
+    tick label style={font=\tiny},
+    label style={font=\scriptsize}
+]
+    \addplot[domain=0:20, samples=100, thick, color=black] {sin(deg(2*pi*x/20))};
+    \addlegendentry{$v(t)$}
+    \addplot[domain=0:20, samples=100, very thick, color=red!80!black, dashed] {1.15 * sin(deg(2*pi*x/20) - 45.57)};
+    \addlegendentry{$i_1(t)$}
+\end{axis}
+
+\begin{axis}[
+    name=plot_despues,
+    at={($(plot_antes.south)-(0,0.9cm)$)},
+    anchor=north,
+    width=0.98\columnwidth,
+    height=3.8cm,
+    xmin=0, xmax=20,
+    ymin=-1.35, ymax=1.35,
+    xlabel={Tiempo $t$ [ms] ($f = 50\Hz$)},
+    ylabel={Normalizado (p.u.)},
+    title={\textbf{b) Circuito después de compensar} ($\cos\varphi_2 = 0.95$, $\varphi_2 = 18.2^\circ$ en atraso)},
+    title style={font=\scriptsize, yshift=-0.15cm},
+    grid=both,
+    grid style={line width=.1pt, draw=gray!25},
+    major grid style={line width=.2pt, draw=gray!50},
+    legend style={at={(0.98,0.95)}, anchor=north east, font=\tiny},
+    tick label style={font=\tiny},
+    label style={font=\scriptsize}
+]
+    \addplot[domain=0:20, samples=100, thick, color=black] {sin(deg(2*pi*x/20))};
+    \addlegendentry{$v(t)$}
+    \addplot[domain=0:20, samples=100, very thick, color=blue!80!black] {0.85 * sin(deg(2*pi*x/20) - 18.19)};
+    \addlegendentry{$i_2(t)$}
+\end{axis}
+\end{tikzpicture}
+\caption{Ondas senoidales de tensión y corriente en función del tiempo: a) antes de compensar (arriba, corriente de gran amplitud desfasada $45.6^\circ$); b) después de compensar (abajo, corriente atenuada y casi en fase con la tensión).}
+\label{fig:ondas_compensacion}
+\end{figure}
+
+\section{Resolución de Ejercicios de Práctica}
+
+\subsection{Práctica 1: Alumbrado fluorescente monofásico}
+
+\noindent\textbf{Datos:} $V = 220\V$, $I = 6.7\A$, $P = 960\W$, $f = 50\Hz$.
+\begin{itemize}[leftmargin=*]
+    \item \textbf{a) Factor de potencia de la instalación:}
+    \begin{equation}
+    S = V \cdot I = 220\V \times 6.7\A = 1474\VA
+    \end{equation}
+    \begin{equation}
+    \cos\varphi_1 = \frac{P}{S} = \frac{960\W}{1474\VA} \approx 0.6513 \text{ (inductivo)}
+    \end{equation}
+    
+    \item \textbf{b) Potencia reactiva de la batería para elevar $\cos\varphi$ a $0.96$:}
+    \begin{align}
+    \tan\varphi_1 &= \tan(\arccos(0.6513)) = \frac{\sqrt{1 - 0.6513^2}}{0.6513} \approx 1.1651 \\
+    \tan\varphi_2 &= \tan(\arccos(0.96)) = \frac{\sqrt{1 - 0.96^2}}{0.96} = \frac{0.28}{0.96} \approx 0.2917
+    \end{align}
+    \begin{equation}
+    Q_C = P (\tan\varphi_1 - \tan\varphi_2) = 960\W \cdot (1.1651 - 0.2917)
+    \end{equation}
+    \begin{equation}
+    Q_C = 960 \cdot 0.8734 \approx 838.5\var = 0.839\kvar
+    \end{equation}
+
+    \item \textbf{c) Capacidad de la batería de condensadores ($50\Hz$):}
+    \begin{equation}
+    C = \frac{Q_C}{V^2 \, \omega} = \frac{838.5\var}{(220\V)^2 \cdot 314.159\,\mathrm{rad/s}}
+    \end{equation}
+    \begin{equation}
+    C = \frac{838.5}{1.52053 \times 10^7} \approx 5.515 \times 10^{-5}\F = 55.15\uF
+    \end{equation}
+\end{itemize}
+
+\subsection{Práctica 2: Receptor monofásico de 8 kW}
+
+\noindent\textbf{Datos:} $V = 230\V$, $f = 50\Hz$, $P = 8\kW = 8000\W$, $\cos\varphi_1 = 0.70$ inductivo. Elevar a $\cos\varphi_2 = 0.95$.
+\begin{align}
+\tan\varphi_1 &= \tan(\arccos(0.70)) \approx 1.0202 \\
+\tan\varphi_2 &= \tan(\arccos(0.95)) \approx 0.3287
+\end{align}
+La potencia reactiva necesaria es:
+\begin{align}
+Q_C &= 8000\W \cdot (1.0202 - 0.3287) \nonumber \\
+&= 8000 \cdot 0.6915 \approx 5532.2\var = 5.53\kvar
+\end{align}
+La capacidad en paralelo resulta:
+\begin{equation}
+C = \frac{Q_C}{V^2 \, \omega} = \frac{5532.2\var}{(230\V)^2 \cdot 314.159\,\mathrm{rad/s}}
+\end{equation}
+\begin{equation}
+C = \frac{5532.2}{1.66190 \times 10^7} \approx 3.329 \times 10^{-4}\F = 332.88\uF
+\end{equation}
+
+\subsection{Práctica 3: Instalación trifásica de 3.6 kW}
+
+\noindent\textbf{Datos:} $U_L = 400\V$, $f = 50\Hz$, $P = 3.6\kW = 3600\W$, $\cos\varphi_1 = 0.60$ inductivo. Elevar a $\cos\varphi_2 = 0.90$.
+\begin{itemize}[leftmargin=*]
+    \item \textbf{a) Potencia reactiva de la batería de condensadores:}
+    \begin{align}
+    \tan\varphi_1 &= \frac{\sqrt{1 - 0.60^2}}{0.60} = \frac{0.80}{0.60} \approx 1.3333 \\
+    \tan\varphi_2 &= \frac{\sqrt{1 - 0.90^2}}{0.90} = \frac{0.4359}{0.90} \approx 0.4843
+    \end{align}
+    \begin{equation}
+    Q_C = P (\tan\varphi_1 - \tan\varphi_2) = 3600\W \cdot (1.3333 - 0.4843)
+    \end{equation}
+    \begin{equation}
+    Q_C = 3600 \cdot 0.8490 \approx 3056.4\var = 3.06\kvar
+    \end{equation}
+
+    \item \textbf{b) Capacidad de cada rama del triángulo ($C_\Delta$):}
+    \begin{equation}
+    C_\Delta = \frac{Q_C}{3 \, U_L^2 \, \omega} = \frac{3056.4\var}{3 \cdot (400\V)^2 \cdot 314.159\,\mathrm{rad/s}}
+    \end{equation}
+    \begin{equation}
+    C_\Delta = \frac{3056.4}{1.50796 \times 10^8} \approx 2.027 \times 10^{-5}\F = 20.27\uF \text{ por rama}
+    \end{equation}
+\end{itemize}
+
+\end{document}

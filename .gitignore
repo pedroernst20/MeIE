@@ -1,0 +1,21 @@
+# Repo MeIE: se ignora todo por defecto y solo se versiona lo listado abajo
+/*
+!/.gitignore
+!/9_MEIE Transformadores.pdf
+!/Tp indice horario 2/
+!/tp final/
+!/tareas/
+/tareas/*
+!/tareas/correcion fp/
+!/tareas/motor pap/
+!/tareas/tarea 1/
+!/tareas/tarea 2/
+
+# Auxiliares de compilación de LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz

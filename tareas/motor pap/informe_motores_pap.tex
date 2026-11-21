@@ -1,0 +1,334 @@
+\documentclass{plantilla}
+
+% Paquetes adicionales y librerías TikZ
+\usepackage{tabularx}
+\usetikzlibrary{arrows.meta, positioning, calc, babel}
+\spanishplainpercent
+
+% Definición de unidades adicionales
+\providecommand{\kHz}{\,\mathrm{kHz}}
+\providecommand{\rpm}{\,\mathrm{rpm}}
+
+% Configuración de nombre para tablas
+\renewcommand{\tablename}{Tabla}
+
+\materia{Máquinas e Instalaciones Eléctricas}
+\comision{4R2}
+
+\titulo{Cuestionario Guía: Motores Paso a Paso}
+
+\autores{Pedro Ernst (Legajo: 400624) \quad-\quad Valentino Rao (Legajo: 402308)}
+
+\begin{document}
+
+\maketitle
+
+\section{Principios de Funcionamiento}
+
+\subsection{Principio básico de funcionamiento (Pregunta 1.1)}
+\noindent\textbf{Consigna:} \textit{¿Cuál es el principio de funcionamiento básico de un motor paso a paso?}
+\begin{itemize}[leftmargin=*]
+    \item[a)] La rotación continua de un rotor al aplicar corriente continua.
+    \item[b)] \textbf{El movimiento incremental de un rotor en pasos discretos cuando se energizan sus bobinas en secuencia.}
+    \item[c)] La transformación de energía cinética en energía eléctrica.
+    \item[d)] La rotación del eje por la acción de un campo magnético fijo.
+\end{itemize}
+\noindent\textbf{Respuesta:} \textbf{Opción b)}. El motor convierte pulsos eléctricos digitales en desplazamientos angulares discretos ($\theta_s$). Al energizar ordenadamente las fases del estator, el rotor se alinea sucesivamente con la posición de mínima reluctancia o de atracción magnética que genera el campo estatórico.
+
+\subsection{Comparativa con Servomotores (Pregunta 1.2)}
+\noindent\textbf{Consigna:} \textit{Compare un motor paso a paso con un servomotor en términos de control de precisión.}
+
+\noindent\textbf{Respuesta:}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Lazo de control:} El motor paso a paso opera típicamente en \textbf{lazo abierto} (sin sensor de posición); asume que cada pulso comandado se traduce en un paso físico. El servomotor opera en \textbf{lazo cerrado} obligatorio con realimentación de posición (encoder o resolver) y control PID continuo.
+    \item \textbf{Pérdida de pasos vs. sobrecarga:} Si el par resistente supera al motor paso a paso, este pierde pasos (\textit{stall}) y el controlador no lo detecta, acumulándose un error permanente. El servomotor compensa perturbaciones aumentando la corriente instantánea o entra en falla de seguimiento seguro.
+    \item \textbf{Régimen par-velocidad:} El paso a paso ofrece par máximo a bajas velocidades y reposo (\textit{holding torque}), pero su par cae drásticamente a altas velocidades ($> 1000\rpm$). El servomotor mantiene su par nominal constante en todo su rango dinámico (hasta $3000\text{--}6000\rpm$).
+    \item \textbf{Costo y complejidad:} El sistema paso a paso es sensiblemente más económico y simple; el servomotor ofrece mayor dinamismo y precisión bajo cargas variables, pero a un costo entre $4$ y $10$ veces mayor.
+\end{itemize}
+
+\subsection{Influencia de la Conmutación en el Torque (Pregunta 1.3)}
+\noindent\textbf{Consigna:} \textit{¿Cómo influye la secuencia de conmutación en el control del torque en un motor paso a paso?}
+
+\noindent\textbf{Respuesta:} La secuencia define cuántas fases conducen simultáneamente y la magnitud del vector de inducción magnética:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Wave Drive (1 fase activa):} Conduce una sola bobina a la vez. Desarrolla el menor par útil ($T_1$) con mínimo consumo de corriente.
+    \item \textbf{Paso Completo (Full-Step, 2 fases activas):} Conducen dos fases en cuadratura simultáneamente. La inducción resultante es la suma vectorial ($\sqrt{2} \cdot B_1$), generando un par $\approx 41\,\%$ superior al modo de una fase.
+    \item \textbf{Medio Paso (Half-Step):} Alterna 1 y 2 fases ($A \to AB \to B \dots$). Duplica la resolución angular ($\theta_s/2$), pero introduce rizado de par (\textit{torque ripple}) si no se ecualiza la corriente.
+    \item \textbf{Micropasos (Microstepping):} Modula corrientes senoidales graduadas por PWM en ambas fases. Otorga desplazamiento continuo, silencioso y sin resonancias, aunque el par incremental disponible en cada micropaso se reduce según $T_{\text{micro}} \propto \sin(\theta_s/m)$.
+\end{itemize}
+
+\subsection{Significado de "Pasos por Revolución" (Pregunta 1.4)}
+\noindent\textbf{Consigna:} \textit{¿Qué significa "pasos por revolución" en un motor paso a paso?}
+
+\noindent\textbf{Respuesta:} Es la cantidad de pasos elementales ($N_{\text{rev}}$) necesarios para completar un giro mecánico de $360^\circ$ en paso completo:
+\begin{equation}
+N_{\text{rev}} = \frac{360^\circ}{\theta_s}
+\end{equation}
+Para un motor de $\theta_s = 1.8^\circ$, $N_{\text{rev}} = 200\text{ pasos/rev}$. La velocidad angular de rotación $n$ en función de la frecuencia de pulsos $f$ resulta:
+\begin{equation}
+n = \frac{60 \cdot f}{N_{\text{rev}}} \quad [\rpm]
+\end{equation}
+
+\section{Tipos de Motores Paso a Paso}
+
+\subsection{Tipos Principales (Pregunta 2.1)}
+\noindent\textbf{Consigna:} \textit{¿Cuáles son los tres tipos principales de motores paso a paso?}
+\begin{itemize}[leftmargin=*]
+    \item[a)] Reluctancia variable, imán permanente y sin escobillas.
+    \item[b)] \textbf{Reluctancia variable, imán permanente e híbrido.}
+    \item[c)] Imán permanente, corriente alterna y corriente continua.
+    \item[d)] Reluctancia variable, híbrido y sincrónico.
+\end{itemize}
+\noindent\textbf{Respuesta:} \textbf{Opción b)}. Difieren en la construcción del rotor: hierro dulce ranurado (reluctancia variable), cilindro magnetizado (imán permanente) o combinación de núcleo dentado con imán axial (híbrido).
+
+\subsection{Limitación de la Reluctancia Variable (Pregunta 2.2)}
+\noindent\textbf{Consigna:} \textit{¿Cuál de las siguientes es una limitación de los motores paso a paso de reluctancia variable?}
+\begin{itemize}[leftmargin=*]
+    \item[a)] \textbf{Baja eficiencia en comparación con otros motores.}
+    \item[b)] Complejidad en la construcción mecánica.
+    \item[c)] Alta generación de ruido.
+    \item[d)] Necesidad de sensores de posición.
+\end{itemize}
+\noindent\textbf{Respuesta:} \textbf{Opción a)}. Al carecer de imanes en el rotor, el flujo depende exclusivamente de la corriente suministrada por el estator para inducir polos en el hierro dulce. Esto demanda corrientes elevadas y disipa mayores pérdidas Joule ($I^2 R$) para entregar un par moderado, además de presentar par de retención nulo en reposo desenergizado.
+
+\subsection{Aplicaciones Específicas por Tipo (Pregunta 2.3)}
+\noindent\textbf{Consigna:} \textit{Mencione una aplicación específica para cada tipo de motor paso a paso.}
+
+\noindent\textbf{Respuesta:}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Reluctancia Variable:} Indicadores analógicos de aguja aeronáuticos / instrumentación militar. Su rotor ligero ofrece inercia mínima para aceleraciones bruscas y retorno mecánico a cero seguro ante corte de energía.
+    \item \textbf{Imán Permanente:} Compuertas y direccionadores de flujo de aire en climatización automotriz (HVAC) o flaps de aire acondicionado split. Requieren bajo costo y par de retención natural sin consumir energía en reposo.
+    \item \textbf{Híbrido:} Ejes de impresoras 3D y fresadoras CNC de prototipado. Exigen pasos pequeños nativos ($1.8^\circ$ o $0.9^\circ$), alto torque y precisión posicional bajo carga.
+\end{itemize}
+
+\section{Control de Motores Paso a Paso}
+
+\subsection{Función Principal del Controlador/Driver (Pregunta 3.1)}
+\noindent\textbf{Consigna:} \textit{¿Cuál es la función principal de un controlador (driver) en un motor paso a paso?}
+\begin{itemize}[leftmargin=*]
+    \item[a)] Aumentar la velocidad del motor.
+    \item[b)] \textbf{Controlar la secuencia de energización de las bobinas para asegurar el movimiento correcto del rotor.}
+    \item[c)] Reducir el ruido generado por el motor.
+    \item[d)] Convertir corriente alterna en corriente continua para así poder alimentar las bobinas.
+\end{itemize}
+\noindent\textbf{Respuesta:} \textbf{Opción b)}. Traduce las señales lógicas de paso y dirección en la secuencia de disparo de los transistores de potencia (puente H) que polarizan cada devanado en orden y polaridad correctos.
+
+\subsection{Ventaja del Control en Micropasos (Pregunta 3.2)}
+\noindent\textbf{Consigna:} \textit{¿Qué ventaja ofrece el control en micropasos en un motor paso a paso?}
+\begin{itemize}[leftmargin=*]
+    \item[a)] Aumenta el par de retención.
+    \item[b)] \textbf{Permite un control más preciso de la posición del rotor.}
+    \item[c)] Reduce el consumo de energía.
+    \item[d)] Facilita la programación del microcontrolador.
+\end{itemize}
+\noindent\textbf{Respuesta:} \textbf{Opción b)}. Fracciona el paso nativo en partes submúltiplas ($1/4, 1/16, 1/32$), incrementando la resolución angular del sistema y suprimiendo las vibraciones mecánicas y ruidos acústicos por resonancia.
+
+\subsection{Importancia del Microcontrolador (Pregunta 3.3)}
+\noindent\textbf{Consigna:} \textit{¿Por qué es importante el microcontrolador en la gestión de motores paso a paso?}
+
+\noindent\textbf{Respuesta:} El MCU actúa como generador de trayectorias cinemáticas:
+\begin{enumerate}[leftmargin=*]
+    \item Genera trenes de pulsos precisos y calcula rampas de aceleración/desaceleración para evitar pérdidas de paso por inercia ($J$).
+    \item Realiza la interpolación multi-eje sincronizada en tiempo real (coordinación de ejes X, Y, Z en CNC y 3D).
+    \item Configura y monitorea por comunicación digital (UART/SPI) los parámetros del driver (corriente nominal, micropasos y detección de pérdida de pasos).
+\end{enumerate}
+
+\section{Conexionado de Bobinas y Modos de Excitación}
+
+\subsection{Diferencia entre Unipolar y Bipolar (Pregunta 4.1)}
+\noindent\textbf{Consigna:} \textit{¿Cuál es la diferencia principal entre un motor paso a paso unipolar y uno bipolar?}
+\begin{itemize}[leftmargin=*]
+    \item[a)] Los motores unipolares tienen dos fases mientras que los bipolares tienen cuatro.
+    \item[b)] Los motores unipolares utilizan un solo circuito magnético mientras que los bipolares utilizan dos.
+    \item[c)] \textbf{Los motores unipolares tienen un terminal central en cada bobina, permitiendo una conmutación más sencilla.}
+    \item[d)] Los motores bipolares son más eficientes pero requieren un circuito de control más complejo.
+\end{itemize}
+\noindent\textbf{Respuesta:} \textbf{Opción c)}. El devanado unipolar cuenta con derivación central (5 o 6 cables), lo que permite invertir la polaridad magnética energizando una mitad u otra con transistores simples a tierra. El bipolar carece de toma media (4 cables) y requiere puentes H completos para invertir la corriente en la bobina completa.
+
+\subsection{Conexionado de Bobinas Unipolares (Pregunta 4.2)}
+\noindent\textbf{Consigna:} \textit{¿Cómo se conectan las bobinas en un motor paso a paso unipolar?}
+
+\noindent\textbf{Respuesta:}
+Las tomas centrales de las fases se conectan al polo positivo de la fuente ($V_{CC}$, unidas internamente en 5 cables o separadas en 6 cables). Los 4 extremos restantes se cablean a transistores conmutadores de lado bajo referenciados a masa (GND, ej. integrados Darlington ULN2003 o MOSFETs canal N). Para invertir el sentido del campo magnético, se apaga un extremo y se enciende el extremo opuesto de la misma bobina.
+
+\subsection{Ventaja en Torque del Motor Bipolar (Pregunta 4.3)}
+\noindent\textbf{Consigna:} \textit{¿Qué ventaja tiene un motor bipolar sobre uno unipolar en términos de torque?}
+
+\noindent\textbf{Respuesta:} En el motor bipolar la corriente atraviesa el $100\,\%$ del bobinado de la ranura estatórica en todo instante. En el unipolar, al conmutarse por mitades mediante toma central, solo el $50\,\%$ del cobre está activo a la vez. Para igual volumen de ranura e idénticas pérdidas térmicas por efecto Joule, el motor bipolar genera una fuerza magnetomotriz $\sqrt{2} \approx 1.41$ veces mayor, entregando entre un \textbf{$30\,\%$ y un $40\,\%$ más de torque} que el unipolar equivalente.
+
+\subsection{Características de un Controlador Bipolar (Pregunta 4.4)}
+\noindent\textbf{Consigna:} \textit{¿Qué características debe tener un controlador para motores bipolares?}
+
+\noindent\textbf{Respuesta:}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Doble Puente H:} 8 transistores de potencia (MOSFETs) para conmutar bidireccionalmente la corriente en ambas fases.
+    \item \textbf{Diodos de libre circulación (Flyback):} Rápida disipación de la energía inductiva de bobina al cortar la conducción ($v_L = -L \frac{di}{dt}$).
+    \item \textbf{Protección antidisparo (\textit{Dead-Time}):} Tiempo muerto para evitar conducción cruzada entre transistores de la misma rama (\textit{shoot-through}).
+    \item \textbf{Control de corriente por troceo PWM (\textit{Chopper}):} Permite alimentar con altas tensiones de barra ($12\text{--}48\V$) para rápida subida de corriente ($\frac{di}{dt} = \frac{V}{L}$), recortando al valor nominal fijado.
+\end{itemize}
+
+\section{Análisis de Secuencia Gráfica de Conmutación}
+
+\noindent\textbf{Consigna:} \textit{Explique la siguiente secuencia lo más claramente posible. La misma está tomada de \url{https://automatismoindustrial.com/curso-carnet-instalador-baja-tension/motores/motor-paso-apaso/}}
+
+\vspace{0.2cm}
+\noindent\textbf{Interpretación física del modelo gráfico:}
+Las ilustraciones representan el \textbf{desarrollo lineal desplegado (corte axial plano)} de un motor paso a paso de tipo \textbf{híbrido bipolar de 2 fases}:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Rotor (bloque central móvil):} Está constituido por un imán permanente cilíndrico magnetizado axialmente, representado por sus dos casquetes polares: la mitad superior (\textbf{verde oscuro}, polaridad Norte) y la mitad inferior (\textbf{rojo oscuro}, polaridad Sur). En sus extremos cuenta con coronas de \textbf{dientes negros} de material ferromagnético blando, desfasadas exactamente medio paso dental ($\frac{1}{2}\tau_d$) entre la corona superior y la inferior.
+    \item \textbf{Estator (bandas dentadas exteriores fijas):} Dispone de 4 grupos periódicos de 6 dientes codificados por colores: \textbf{Rojo} y \textbf{Amarillo} corresponden a los polos de la Fase A; \textbf{Verde Claro} y \textbf{Azul} pertenecen a los polos de la Fase B. Los dientes de grupos contiguos presentan un desfase espacial de \textbf{$1/4$ de paso dental} ($90^\circ$ eléctricos).
+    \item \textbf{Bloques rectangulares exteriores (Rojo Oscuro y Verde Oscuro):} Indican qué polos estatóricos se encuentran energizados y su signo magnético instantáneo. Los polos con polaridad magnética opuesta a la corona del rotor ejercen \textbf{atracción magnética} (forzando la alineación diente a diente), mientras que aquellos con igual polaridad provocan \textbf{repulsión} (enfrentándose a las ranuras interdentales).
+\end{itemize}
+
+\subsection{Estado 1}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\columnwidth]{figuras/fig_pap-000.png}
+\caption{Secuencia de conmutación -- Estado 1: Fase A activa con polaridad directa.}
+\label{fig:seq_paso1}
+\end{figure}
+\noindent\textbf{Explicación:} Se energiza la Fase A con polaridad directa: los polos con dientes \textbf{Rojos} se excitan en \textbf{rojo oscuro} (Sur) y los de dientes \textbf{Amarillos} en \textbf{verde oscuro} (Norte), permaneciendo la Fase B desenergizada. Por atracción entre polaridades opuestas, los dientes superiores del rotor (casquete verde oscuro) se alinean con los dientes rojos del estator, mientras que los dientes inferiores del rotor (casquete rojo oscuro) se alinean con los dientes amarillos. El rotor queda fijado rígidamente en su posición inicial de equilibrio ($0^\circ$ eléctricos).
+
+\subsection{Estado 2}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\columnwidth]{figuras/fig_pap-001.png}
+\caption{Secuencia de conmutación -- Estado 2: Conmutación a Fase B.}
+\label{fig:seq_paso2}
+\end{figure}
+\noindent\textbf{Explicación:} Se interrumpe la corriente en la Fase A y se alimenta la Fase B: los polos con dientes \textbf{Verdes Claros} se magnetizan en \textbf{verde oscuro} y los de dientes \textbf{Azules} en \textbf{rojo oscuro}. Dado que la corona estatórica de la Fase B posee una traslación física hacia la derecha de $1/4$ de paso dental respecto de la Fase A, el campo magnético atrae los dientes contiguos del rotor, haciendo que este \textbf{avance exactamente $1/4$ de paso dental hacia la derecha} ($90^\circ$ eléctricos) para alcanzar el nuevo mínimo de reluctancia magnética.
+
+\subsection{Estado 3}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\columnwidth]{figuras/fig_pap-002.png}
+\caption{Secuencia de conmutación -- Estado 3: Fase A activa con polaridad invertida.}
+\label{fig:seq_paso3}
+\end{figure}
+\noindent\textbf{Explicación:} Se desactiva la Fase B y se reactiva la Fase A mediante conmutación en puente H con \textbf{polaridad de corriente invertida} respecto al Estado 1: ahora los polos de dientes \textbf{Rojos} adquieren polaridad \textbf{verde oscuro} y los \textbf{Amarillos} polaridad \textbf{rojo oscuro}. En consecuencia, el rotor es arrastrado \textbf{otro cuarto de paso dental hacia la derecha} (acumulando $\frac{1}{2}\tau_d$ o $180^\circ$ eléctricos desde la posición inicial), alineando ahora los dientes superiores con los amarillos y los inferiores con los rojos.
+
+\subsection{Estado 4}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\columnwidth]{figuras/fig_pap-003.png}
+\caption{Secuencia de conmutación -- Estado 4: Continuación de la secuencia.}
+\label{fig:seq_paso4}
+\end{figure}
+\noindent\textbf{Explicación:} En las capturas provistas por la guía de la cátedra se observa que la ilustración 4 repite el cuadro del Estado 2 (Fase B con polaridad verde claro/azul idéntica). No obstante, en la cinemática real de un ciclo rotativo continuo de 4 pasos, este estado corresponde a alimentar la Fase B con \textbf{corriente invertida}: los polos \textbf{Verdes Claros} se magnetizan en \textbf{rojo oscuro} y los \textbf{Azules} en \textbf{verde oscuro}, provocando que el rotor continúe su marcha hacia la derecha hasta alcanzar los \textbf{$3/4$ de paso dental} ($270^\circ$ eléctricos).
+
+\subsection{Estado 5}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\columnwidth]{figuras/fig_pap-004.png}
+\caption{Secuencia de conmutación -- Estado 5: Cierre del ciclo periódico.}
+\label{fig:seq_paso5}
+\end{figure}
+\noindent\textbf{Explicación:} La captura provista repite el cuadro del Estado 3; en la operación física real de cierre de ciclo, el controlador restituye la excitación de la Fase A en sentido directo (idéntica al Estado 1). Con este último cuarto de paso, el rotor completa el desplazamiento de \textbf{$1$ paso dental completo} ($\tau_d$, $360^\circ$ eléctricos). En un motor híbrido típico de 50 dientes en el rotor, cada ciclo eléctrico completo de 4 pasos traslada al eje $\frac{360^\circ}{50} = 7.2^\circ$ mecánicos, resultando en el ángulo de paso estándar característico de $\theta_s = \frac{7.2^\circ}{4} = 1.8^\circ$ por cada paso individual.
+
+\section{Estándares NEMA}
+
+\subsection{Significado de NEMA (Pregunta 5.5.1)}
+\noindent\textbf{Consigna:} \textit{¿Qué significa el acrónimo "NEMA"?}
+\begin{itemize}[leftmargin=*, noitemsep, topsep=2pt]
+    \item[a)] \textbf{National Electrical Manufacturers Association.}
+    \item[b)] National Engineering and Manufacturing Association.
+    \item[c)] North American Electrical Machinery Alliance.
+    \item[d)] National Equipment Maintenance Association.
+\end{itemize}
+\noindent\textbf{Respuesta:} \textbf{Opción a)}. Asociación Nacional de Fabricantes Eléctricos de EE.UU.
+
+\subsection{Significado de NEMA 23 (Pregunta 5.5.2)}
+\noindent\textbf{Consigna:} \textit{¿Qué representa la clasificación "NEMA 23" en un motor paso a paso?}
+\begin{itemize}[leftmargin=*, noitemsep, topsep=2pt]
+    \item[a)] El tipo de material usado en la construcción del motor.
+    \item[b)] \textbf{Las dimensiones físicas y capacidad de torque del motor.}
+    \item[c)] La cantidad de pasos por revolución.
+    \item[d)] El tipo de controlador necesario para el motor.
+\end{itemize}
+\noindent\textbf{Respuesta:} \textbf{Opción b)}. El número indica el tamaño de la placa frontal de montaje en décimas de pulgada ($2.3'' = 58.4\text{ mm}$, estandarizada en $57\text{ mm}$). Al fijar la sección del núcleo, condiciona su volumen ferromagnético y delimita su rango de torque característico ($1\text{ a }3\text{ N}\cdot\text{m}$).
+
+\subsection{Comparativa NEMA vs. Normas IEC (Pregunta 5.5.3)}
+\noindent\textbf{Consigna:} \textit{¿Cómo se compara la clasificación NEMA con las normas IEC?}
+
+\noindent\textbf{Respuesta:}
+\begin{itemize}[leftmargin=*, noitemsep, topsep=2pt]
+    \item \textbf{Unidades y nomenclatura:} NEMA usa el sistema imperial (pulgadas, onzas-pulgada) y clasifica motores PaP por el ancho de brida en décimas de pulgada. IEC emplea el SI métrico (mm, $\text{N}\cdot\text{m}$) y clasifica por altura de eje o bridas métricas normalizadas ($42\text{ mm}, 57\text{ mm}, 86\text{ mm}$).
+    \item \textbf{Filosofía de diseño:} NEMA tolera factores de sobrecarga continuos más holgados (\textit{service factor} o filosofía \textit{heavy duty}); IEC define tipificaciones exactas de servicio nominal (S1 a S8), protección estricta de envolventes IP y clases unificadas de eficiencia energética (IE1 a IE4).
+\end{itemize}
+
+\section{Innovaciones y Avances Tecnológicos}
+
+\subsection{Tendencia Actual (Pregunta 6.1)}
+\noindent\textbf{Consigna:} \textit{¿Cuál es una tendencia actual en el desarrollo de motores paso a paso?}
+\begin{itemize}[leftmargin=*, noitemsep, topsep=2pt]
+    \item[a)] Uso de materiales superconductores para las bobinas.
+    \item[b)] \textbf{Desarrollo de motores con menores niveles de ruido y vibración.}
+    \item[c)] Integración de sistemas hidráulicos para mejorar la eficiencia.
+    \item[d)] Aumento en el tamaño físico para manejar más potencia.
+\end{itemize}
+\noindent\textbf{Respuesta:} \textbf{Opción b)}. Implementación de drivers inteligentes con modulación senoidal pura (\textit{StealthChop}), control vectorial FOC y optimización de geometrías de entrehierro para anular resonancias y silbidos audibles.
+
+\subsection{Aplicación y Elección Tecnológica (Pregunta 6.2)}
+\noindent\textbf{Consigna:} \textit{Menciona una aplicación en la que podrías aplicar motores paso a paso, explicando el porqué de la elección sobre otro tipo de motor que podría funcionar.}
+
+\noindent\textbf{Respuesta:}
+Ejes cartesianos de una \textbf{impresora 3D FDM}. Frente al motor de CC convencional, no requiere cajas reductoras pesadas, carece de escobillas sujetas a desgaste y no precisa encoders ópticos externos para conocer la posición. Frente a un servomotor AC, reduce el costo del accionamiento drásticamente (un factor de 5 a 10 veces menor), brindando una resolución submilimétrica suficiente en lazo abierto y un elevado par de mantenimiento en reposo.
+
+\subsection{Mejoras Futuras Sugeridas (Pregunta 6.3)}
+\noindent\textbf{Consigna:} \textit{¿Qué mejoras futuras podrías sugerir en el diseño de motores paso a paso?}
+
+\noindent\textbf{Respuesta:}
+\begin{enumerate}[leftmargin=*, noitemsep, topsep=2pt]
+    \item \textbf{Lazo cerrado integrado monolítico:} Encoder magnético Hall embebido en la campana trasera para corregir pasos perdidos únicamente bajo sobrecargas (\textit{Easy-Servo}).
+    \item \textbf{Control adaptativo de corriente (CoolStep):} Ajuste dinámico de corriente según la carga resistente instantánea, reduciendo el sobrecalentamiento en reposo hasta un $60\,\%$.
+    \item \textbf{Materiales magnéticos avanzados:} Laminaciones de acero al silicio ultra-finas con corte láser para reducir pérdidas a frecuencias de conmutación elevadas e imanes de neodimio N52H.
+\end{enumerate}
+
+\section{Preguntas de Aplicación}
+
+\subsection{Factor Determinante en el Costo (Pregunta 7.1)}
+\noindent\textbf{Consigna:} \textit{¿Cuál de los siguientes factores afecta en mayor medida el costo de un motor paso a paso en el mercado actual?}
+\begin{itemize}[leftmargin=*, noitemsep, topsep=2pt]
+    \item[a)] El tipo de revestimiento externo del motor.
+    \item[b)] La demanda en la industria tecnológica.
+    \item[c)] La longitud del cable de conexión.
+    \item[d)] \textbf{La cantidad de imanes en el rotor.}
+\end{itemize}
+\noindent\textbf{Respuesta:} \textbf{Opción d)} (con fuerte influencia de la opción \textbf{b)}). El costo intrínseco de materias primas y mecanizado está dominado por las aleaciones de tierras raras (Neodimio, NdFeB) del rotor. En el plano comercial, la demanda masiva en tecnologías 3D y robótica (opción b) explica el bajo precio final de modelos estándar como el NEMA 17.
+
+\subsection{Parámetros Críticos para Alta Precisión (Pregunta 7.2)}
+\noindent\textbf{Consigna:} \textit{¿Cuáles son los parámetros críticos a considerar al seleccionar un motor paso a paso para una aplicación de alta precisión?}
+
+\noindent\textbf{Respuesta:}
+Ángulo de paso intrínseco ($0.9^\circ$ preferible sobre $1.8^\circ$), tolerancia no acumulativa de paso ($\le \pm 5\,\%$), par de retención (\textit{holding torque}), curvas de par dinámico \textit{Pull-In} (arranque seguro) y \textit{Pull-Out} (régimen), baja inductancia de fase ($L$) para rápida respuesta eléctrica, y relación de inercias controlada ($J_L / J_m \le 5$).
+
+\subsection{Idoneidad y Casos No Adecuados (Pregunta 7.3)}
+\noindent\textbf{Consigna:} \textit{Mencione las características que definen el tipo de aplicación en la que un motor PAP es adecuado. Especifique en qué aplicaciones no es adecuado y por qué.}
+
+\noindent\textbf{Respuesta:}
+\begin{itemize}[leftmargin=*, noitemsep, topsep=1pt]
+    \item \textbf{Adecuado:} Posicionamiento angular/lineal repetitivo en lazo abierto, cargas mecánicas predecibles bajo el par nominal, velocidades moderadas ($< 1000\rpm$) e inmovilización en reposo sin freno auxiliar.
+    \item \textbf{No adecuado:} Altas velocidades continuas ($> 2000\text{--}3000\rpm$, donde el par colapsa por reactancia y f.c.e.m.), tracción de gran potencia industrial y maquinaria crítica donde una pérdida de pasos inadvertida cause riesgos severos.
+\end{itemize}
+
+\subsection{Maquinaria con Motores PaP (Pregunta 7.4)}
+\noindent\textbf{Consigna:} \textit{¿En qué tipo de maquinaria se utilizan motores paso a paso? Proporcione ejemplos específicos.}
+
+\noindent\textbf{Respuesta:}
+\begin{itemize}[leftmargin=*, noitemsep, topsep=1pt]
+    \item Impresoras 3D (FDM/SLA) y centros de mecanizado / ruteadoras CNC.
+    \item Bombas de infusión médica y microdosificación volumétrica.
+    \item Etiquetadoras automáticas e indexadores en líneas de embotellado.
+    \item Monturas de telescopios astronómicos para seguimiento sideral.
+\end{itemize}
+
+\subsection{Dos Modelos Comerciales y Características (Pregunta 7.5)}
+\noindent\textbf{Consigna:} \textit{Mencione dos modelos de motores paso a paso disponibles en el mercado y sus características principales.}
+
+\noindent\textbf{Respuesta:}
+\begin{enumerate}[leftmargin=*, noitemsep, topsep=1pt]
+    \item \textbf{NEMA 17 (Modelo 17HS4401):} Híbrido bipolar de 2 fases (4 cables). Brida de $42.3\text{ mm}$, paso de $1.8^\circ$ ($200\text{ pasos/rev}$), corriente de $1.5\text{--}1.7\A$, inductancia $2.8\mH$, par de retención de $0.42\text{ N}\cdot\text{m}$. Estándar en impresoras 3D y pequeñas CNC con drivers A4988 / TMC2209.
+    \item \textbf{28BYJ-48 (con driver ULN2003):} Imán permanente unipolar de 4 fases (5 cables, común $+V_{CC}$). Alimentación $5\V\text{ DC}$, paso base $5.625^\circ$, reductora $64:1$ ($4096\text{ pasos/rev}$ en medio paso) y par de $\approx 0.03\text{ N}\cdot\text{m}$. Típico en deflectores de aire acondicionado y robótica.
+\end{enumerate}
+
+\end{document}

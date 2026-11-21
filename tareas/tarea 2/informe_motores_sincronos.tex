@@ -1,0 +1,378 @@
+\documentclass{plantilla}
+
+% Paquetes adicionales y librerías TikZ
+\usepackage{cite}
+\usetikzlibrary{arrows.meta, positioning, calc, babel}
+\spanishplainpercent
+
+% Configuración de nombre para tablas
+\renewcommand{\tablename}{Tabla}
+
+\materia{Máquinas e Instalaciones Eléctricas}
+\comision{4R2}
+
+\titulo{Motores Síncronos: Principios y Operación}
+
+\autores{Pedro Ernst (Legajo: 400624)}
+
+\begin{document}
+
+\maketitle
+
+\section{Bases Físicas y Aspectos Constructivos}
+
+\IEEEPARstart{D}{entro} del conjunto de convertidores electromecánicos de corriente alterna, el motor síncrono sobresale por su capacidad de mantener una velocidad de giro estrictamente constante en estado estacionario, sin verse alterada por las variaciones del par de carga mecánico aplicado sobre su eje. Mientras que el motor de inducción requiere inevitablemente un deslizamiento relativo respecto al campo magnético para poder inducir fuerzas electromotrices en el rotor, la máquina síncrona gira acoplada en sincronismo absoluto con la pulsación de la red trifásica~\cite{fraile2008}:
+\begin{equation}
+n_s = \frac{60 \cdot f}{p} \quad [\text{rpm}]
+\label{eq:velocidad_sincrona}
+\end{equation}
+donde $f$ representa la frecuencia del suministro ($50\Hz$) y $p$ el número de pares de polos magnéticos. La velocidad angular mecánica del eje responde a $\Omega_s = \omega_e / p$, con $\omega_e = 2\pi f$. En régimen permanente, el deslizamiento es rigurosamente nulo ($s = 0$).
+
+\subsection{Velocidad sincrónica y acoplamiento electromagnético}
+El par motriz en este tipo de máquinas es el resultado directo de la interacción magnética entre dos distribuciones espaciales de flujo en el entrehierro:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Flujo estatórico ($\vec{B}_s$):} Al circular corrientes sinusoidales trifásicas desfasadas $120^\circ$ en el devanado distribuido del estator, se genera una onda fundamental de inducción magnética de amplitud constante que se traslada circularmente a la velocidad $n_s$, siguiendo el teorema de Ferraris.
+    \item \textbf{Flujo rotórico ($\vec{B}_r$):} Se establece inyectando corriente continua ($I_e$) en el devanado inductor alojado en el rotor. Esta alimentación se efectúa habitualmente mediante anillos rozantes y escobillas, o bien a través de excitadores sin escobillas (\textit{brushless}) acoplados al mismo eje con puentes rectificadores rotativos. Dicho flujo consolida polos norte y sur estacionarios respecto a la propia estructura rotórica.
+\end{itemize}
+
+Al encontrarse el rotor girando a la velocidad sincrónica, los polos opuestos de ambos campos se atraen mutuamente, estableciendo un \textbf{bloqueo o enganche magnético}. El campo estatórico arrastra mecánicamente a los polos del rotor.
+
+Este vínculo se comporta de manera análoga a una unión elástica o resorte torsional: ante un incremento en la resistencia de la carga, la velocidad media no disminuye, sino que el rotor experimenta un retraso angular espacial de valor eléctrico~$\delta$ (\textbf{ángulo de carga}) frente al eje magnético del estator, manteniéndose el giro a la velocidad $n_s$.
+
+\subsection{Geometría del entrehierro y topología rotórica}
+Atendiendo a las exigencias mecánicas y a la velocidad de trabajo, se distinguen dos arquitecturas fundamentales de rotor:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Rotores cilíndricos (de polos lisos):} Diseñados para máquinas rápidas de $2$ o $4$ polos ($3000$ o $1500\text{ rpm}$ a $50\Hz$), como las empleadas en turboaccionamientos de alta potencia. El rotor es de acero macizo forjado y ranurado longitudinalmente para alojar los bobinados de excitación. Presenta un entrehierro uniforme en toda su periferia angular, lo cual confiere una reluctancia homogénea e isotrópica al paso del flujo magnético.
+    \item \textbf{Rotores de polos salientes:} Empleados en máquinas lentas de gran porte ($p \ge 3$, tales como molinos de molienda o bombas de gran caudal). Las piezas polares sobresalen radialmente hacia el entrehierro, generando una notable anisotropía magnética: la reluctancia es mínima a lo largo del eje del polo (\textbf{eje directo}, $d$) y máxima en el espacio interpolar (\textbf{eje en cuadratura}, $q$). Esta falta de uniformidad da origen al denominado \textbf{par de reluctancia}.
+\end{itemize}
+
+\section{Representación Circuital y Respuesta Fasorial}
+
+Para describir cuantitativamente el régimen permanente sinusoidal equilibrado se adopta el modelo lineal de Behn-Eschenburg (método de la impedancia síncrona), prescindiendo inicialmente de los efectos de saturación magnética del núcleo~\cite{fraile2008}.
+
+\subsection{Parámetros del inducido e impedancia síncrona}
+En cada fase del devanado de armadura (estator) intervienen tres fenómenos electromagnéticos fundamentales:
+\begin{enumerate}[leftmargin=*]
+    \item La caída óhmica por la resistencia propia de los conductores de cobre, $R_i$.
+    \item La reactancia de dispersión $X_i = \omega_e L_{\sigma}$, que contempla las líneas de flujo que cierran sin atravesar el entrehierro útil.
+    \item La reacción de armadura: el campo magnético producido por las propias corrientes del estator modifica la distribución del flujo de excitación en el entrehierro. Circuitalmente, este efecto se asimila a una caída en una reactancia ficticia $X_a$.
+\end{enumerate}
+
+La combinación de la dispersión con la reacción de armadura define la \textbf{reactancia síncrona}:
+\begin{equation}
+X_s = X_i + X_a
+\label{eq:reactancia_sincrona}
+\end{equation}
+Por consiguiente, la impedancia síncrona de fase resulta:
+\begin{equation}
+\vec{Z}_s = R_i + j X_s \approx j X_s
+\label{eq:impedancia_sincrona}
+\end{equation}
+Dado que en máquinas industriales $R_i \ll X_s$ ($X_s$ suele superar a $R_i$ en un factor de $20$ a $40$), es habitual omitir $R_i$ en las relaciones analíticas de par y potencia.
+
+En la Fig.~\ref{fig:circuito_equivalente} se presenta el esquema monofásico bajo convención de receptor (motor), donde la corriente $\vec{I}_i$ entra por el terminal de mayor potencial de la red.
+
+\begin{figure}[htbp]
+\centering
+\begin{circuitikz}[scale=0.82, transform shape]
+    \draw (0,0) to[open, v^=$\vec{V}$, o-o] (0,1.8)
+          to[short] (0.5,1.8)
+          to[R, l=$R_i$, i=$\vec{I}_i$] (2.0,1.8)
+          to[L, l=$jX_s$] (3.6,1.8)
+          to[short] (4.3,1.8)
+          to[sV, l_=$\vec{E}_0$] (4.3,0)
+          to[short, o-o] (0,0);
+\end{circuitikz}
+\caption{Circuito equivalente por fase bajo convención motor.}
+\label{fig:circuito_equivalente}
+\end{figure}
+
+\subsection{Comportamiento bajo diferentes grados de excitación}
+La ecuación de tensiones por fase en bornes del motor se formula como:
+\begin{equation}
+\vec{V} = \vec{E}_0 + \vec{I}_i (R_i + jX_s) \approx \vec{E}_0 + j \vec{I}_i X_s
+\label{eq:kirchhoff_motor}
+\end{equation}
+donde $\vec{V} = V \angle 0^\circ$ es la tensión simple de fase de la red (fasor de referencia) y $\vec{E}_0 = E_0 \angle (-\delta)$ es la fuerza contraelectromotriz (f.c.e.m.) inducida por el flujo de excitación rotórico en vacío, cuya amplitud es directamente proporcional a la corriente de excitación ($E_0 \propto I_e$ en zona no saturada). La corriente de línea absorbida es:
+\begin{equation}
+\vec{I}_i \approx \frac{\vec{V} - \vec{E}_0}{j X_s}
+\label{eq:corriente_inducido}
+\end{equation}
+
+El ángulo $\delta$ mide el desfase entre $\vec{V}$ y $\vec{E}_0$. Si se mantiene constante la potencia activa desarrollada ($P = \text{cte}$), la variación de la corriente continua de excitación $I_e$ altera el módulo de $\vec{E}_0$, dando lugar a tres regímenes fasoriales diferenciados (Fig.~\ref{fig:diagramas_fasoriales}):
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex, scale=0.92]
+    % (a) Subexcitado
+    \begin{scope}[shift={(0,2.9)}]
+        \node[font=\scriptsize\bfseries] at (1.3, 1.1) {a) Subexcitado ($\cos\phi$ ind.)};
+        \draw[->, thick] (0,0) -- (2.5,0) node[right, font=\scriptsize] {$\vec{V}$};
+        \draw[->, very thick, blue!80!black] (0,0) -- (1.1, -0.9) node[below left, font=\scriptsize] {$\vec{E}_0$};
+        \draw[->, very thick, red!80!black] (1.1, -0.9) -- (2.5, 0) node[midway, below right, font=\tiny] {$j\vec{I}_i X_s$};
+        \draw[->, very thick, teal!80!black] (0,0) -- (1.2, -0.8) node[below, font=\scriptsize] {$\vec{I}_i$};
+        \draw[thin] (0.6,0) arc (0:-39:0.6);
+        \node[font=\tiny] at (0.8, -0.2) {$\delta$};
+        \draw[thin] (0.4,0) arc (0:-33:0.4);
+        \node[font=\tiny] at (0.3, -0.3) {$\phi$};
+    \end{scope}
+
+    % (b) Normal
+    \begin{scope}[shift={(4.5,2.9)}]
+        \node[font=\scriptsize\bfseries] at (1.3, 1.1) {b) Normal ($\cos\phi = 1$)};
+        \draw[->, thick] (0,0) -- (2.5,0) node[right, font=\scriptsize] {$\vec{V}$};
+        \draw[->, very thick, blue!80!black] (0,0) -- (2.5, -0.9) node[below left, font=\scriptsize] {$\vec{E}_0$};
+        \draw[->, very thick, red!80!black] (2.5, -0.9) -- (2.5, 0) node[midway, right, font=\tiny] {$j\vec{I}_i X_s$};
+        \draw[->, very thick, teal!80!black] (0,0) -- (1.2, 0) node[above, font=\scriptsize] {$\vec{I}_i$};
+        \draw[thin] (0.8,0) arc (0:-19:0.8);
+        \node[font=\tiny] at (1.0, -0.15) {$\delta$};
+    \end{scope}
+
+    % (c) Sobreexcitado
+    \begin{scope}[shift={(1.8,0.2)}]
+        \node[font=\scriptsize\bfseries] at (1.8, 1.3) {c) Sobreexcitado ($\cos\phi$ cap.)};
+        \draw[->, thick] (0,0) -- (2.5,0) node[right, font=\scriptsize] {$\vec{V}$};
+        \draw[->, very thick, blue!80!black] (0,0) -- (3.5, -0.9) node[below right, font=\scriptsize] {$\vec{E}_0$};
+        \draw[->, very thick, red!80!black] (3.5, -0.9) -- (2.5, 0) node[midway, above right, font=\tiny] {$j\vec{I}_i X_s$};
+        \draw[->, very thick, teal!80!black] (0,0) -- (1.2, 0.8) node[above left, font=\scriptsize] {$\vec{I}_i$};
+        \draw[thin] (0.8,0) arc (0:-14:0.8);
+        \node[font=\tiny] at (1.0, -0.1) {$\delta$};
+        \draw[thin] (0.5,0) arc (0:34:0.5);
+        \node[font=\tiny] at (0.7, 0.25) {$\phi$};
+    \end{scope}
+\end{tikzpicture}
+\caption{Configuraciones fasoriales según el nivel de excitación a potencia activa constante ($R_i \approx 0$).}
+\label{fig:diagramas_fasoriales}
+\end{figure}
+
+\begin{enumerate}[leftmargin=*, label=\textbf{\arabic*.}]
+    \item \textbf{Subexcitación ($E_0 \cos\delta < V$):} La tensión generada por el rotor resulta deficitaria respecto a la red. El motor debe tomar reactivo inductivo del sistema ($\vec{I}_i$ retrasada, $\cos\phi$ en atraso, $Q > 0$) para magnetizar el entrehierro.
+    \item \textbf{Excitación óptima o normal ($E_0 \cos\delta = V$):} El circuito rotórico proporciona exactamente la magnetización requerida. La corriente queda en fase con la tensión ($\cos\phi = 1$) y su magnitud alcanza el mínimo posible para la carga demandada: $I_{i,\text{mín}} = P / (3V)$, sin intercambio reactivo ($Q = 0$).
+    \item \textbf{Sobreexcitación ($E_0 \cos\delta > V$):} El rotor suministra un excedente de flujo magnético. La armadura hace circular corrientes en adelanto ($\cos\phi$ en adelanto, $Q < 0$) para compensar dicho exceso. La máquina cede reactivo inductivo a la red (comportamiento netamente capacitivo).
+\end{enumerate}
+
+\section{Desempeño Mecánico y Margen de Estabilidad}
+
+\subsection{Conversión electromecánica y torque crítico}
+Proyectando la f.c.e.m. como $\vec{E}_0 = E_0 (\cos\delta - j \sin\delta)$ con $R_i \approx 0$, las potencias activa y reactiva trifásicas absorbidas se expresan como~\cite{fraile2008}:
+\begin{align}
+P &= 3 \frac{V E_0}{X_s} \sin\delta \label{eq:potencia_activa} \\
+Q &= 3 \frac{V}{X_s} (V - E_0 \cos\delta) \label{eq:potencia_reactiva}
+\end{align}
+
+Como la velocidad mecánica de giro es rigurosamente constante ($\Omega_s = \omega_e / p$), el par electromagnético desarrollado resulta directamente proporcional a la potencia activa:
+\begin{equation}
+M = \frac{P}{\Omega_s} = \frac{3 p V E_0}{\omega_e X_s} \sin\delta = M_{\text{máx}} \sin\delta
+\label{eq:par_electromagnetico}
+\end{equation}
+
+El par límite o \textbf{par crítico de desenganche} ocurre cuando el ángulo de carga alcanza su umbral estático en $\delta = 90^\circ$:
+\begin{equation}
+M_{\text{máx}} = \frac{3 p V E_0}{\omega_e X_s}
+\label{eq:par_maximo}
+\end{equation}
+
+Si el par resistente demandado por la carga rebasa $M_{\text{máx}}$, el ángulo $\delta$ supera los $90^\circ$, ingresando en la zona de pendiente negativa ($dM/d\delta < 0$). En este estado la máquina sufre la \textbf{pérdida de paso o desenganche}: el rotor se frena violentamente, produce fuertes sacudidas mecánicas y toma intensos picos de corriente que exigen la desconexión inmediata mediante relés de protección.
+
+\subsection{Efecto de saliencia y torque anisótropo}
+En rotores de polos salientes, debido a la diferencia de reactancias entre ejes ($X_d \neq X_q$), la potencia activa presenta dos contribuciones bien diferenciadas~\cite{chapman2012}:
+\begin{equation}
+P = 3 \left[ \frac{V E_0}{X_d} \sin\delta + \frac{V^2 (X_d - X_q)}{2 X_d X_q} \sin(2\delta) \right]
+\label{eq:potencia_polos_salientes}
+\end{equation}
+
+El segundo término ($\propto \sin 2\delta$) corresponde al \textbf{par de reluctancia}. Su origen físico radica en la tendencia espontánea de las zapatas polares ferromagnéticas a buscar la trayectoria de mínima reluctancia magnética frente al campo estatórico. Dicha componente incrementa la capacidad de par máximo de la máquina y anticipa el ángulo de desenganche ($\delta_{\text{crít}} \approx 65^\circ \text{ a } 75^\circ$), otorgando mayor estabilidad torsional frente a fluctuaciones bruscas de carga.
+
+\section{Control de Potencia Reactiva y Curvas Características}
+
+\subsection{Respuesta de corriente frente a la excitación (Curvas en V)}
+Cuando la máquina opera con un par resistente invariable ($P = \text{cte}$), la componente en fase de la corriente de armadura permanece constante:
+\begin{equation}
+I_i \cos\phi = \frac{P}{3V} = \text{cte} \quad \text{y} \quad E_0 \sin\delta = \text{cte}
+\label{eq:componente_activa}
+\end{equation}
+
+Al modificar la corriente de excitación $I_e$, la f.c.e.m. $E_0$ varía. Al representar la corriente de inducido $I_i$ frente a $I_e$ para distintos escalones de carga mecánica, se obtienen las denominadas \textbf{Curvas en V de Mordey} (Fig.~\ref{fig:curvas_en_v}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.98\columnwidth,
+    height=4.8cm,
+    xmin=0, xmax=10,
+    ymin=0, ymax=11,
+    xlabel={Corriente de excitación $I_e$ [A]},
+    ylabel={Corriente de inducido $I_i$ [A]},
+    grid=both,
+    grid style={line width=.1pt, draw=gray!20},
+    major grid style={line width=.2pt, draw=gray!40},
+    legend style={
+        at={(0.5, 0.98)},
+        anchor=north,
+        font=\tiny,
+        fill=white,
+        fill opacity=0.9,
+        legend columns=2
+    },
+    tick label style={font=\tiny},
+    label style={font=\scriptsize},
+    every axis plot/.append style={line width=1pt}
+]
+    \addplot[domain=0.5:9.5, samples=60, color=blue!80!black] 
+        {sqrt(0.1 + 1.1*(x - 3.5)^2)};
+    \addlegendentry{Vacío ($P = 0$)}
+
+    \addplot[domain=1.0:9.5, samples=60, color=orange!85!black] 
+        {sqrt(5.5 + 1.1*(x - 4.7)^2)};
+    \addlegendentry{Media carga ($50\,\%$)}
+
+    \addplot[domain=1.5:9.5, samples=60, color=red!80!black] 
+        {sqrt(16.0 + 1.05*(x - 6.0)^2)};
+    \addlegendentry{Plena carga ($100\,\%$)}
+
+    \addplot[dashed, domain=3.5:6.0, samples=20, color=black, line width=1.1pt] 
+        {sqrt(0.1) + (4.0 - sqrt(0.1))/(6.0 - 3.5)*(x - 3.5)};
+    \addlegendentry{Línea $\cos\phi = 1$}
+
+    \node[font=\tiny\bfseries, color=teal!90!black, align=center] at (axis cs: 2.2, 7.6) {Subexcitado\\($\cos\phi$ ind.)};
+    \node[font=\tiny\bfseries, color=purple!90!black, align=center] at (axis cs: 7.8, 7.6) {Sobreexcitado\\($\cos\phi$ cap.)};
+\end{axis}
+\end{tikzpicture}
+\caption{Curvas en V de Mordey ($I_i$ vs. $I_e$). La traza discontinua une los mínimos de corriente ($\cos\phi = 1, Q = 0$).}
+\label{fig:curvas_en_v}
+\end{figure}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Lugar de mínimos ($\cos\phi = 1$):} Conecta los vértices de menor corriente para cada nivel de potencia ($Q = 0$). A mayor exigencia mecánica, la f.c.e.m. necesaria $E_0$ es más elevada para compensar la impedancia interna, por lo cual los mínimos se trasladan hacia arriba y hacia la derecha (mayor $I_e$).
+    \item \textbf{Sector subexcitado (izquierda):} Al ser $E_0 \cos\delta < V$, la máquina absorbe potencia reactiva inductiva de la red ($\cos\phi < 1$ en atraso) para sostener su campo.
+    \item \textbf{Sector sobreexcitado (derecha):} Al ser $E_0 \cos\delta > V$, la corriente de estator adelanta a la tensión ($\cos\phi < 1$ en adelanto) y el motor suministra potencia reactiva capacitiva al sistema.
+\end{itemize}
+
+\subsection{Uso como compensador rotativo de reactivo}
+Cuando un motor síncrono gira sin carga mecánica en el eje ($P \approx 0 \implies \delta \approx 0$) y se opera deliberadamente sobreexcitado ($E_0 > V$), actúa como un \textbf{condensador síncrono}. De la Ec.~(\ref{eq:potencia_reactiva}):
+\begin{equation}
+Q \approx 3 \frac{V (V - E_0)}{X_s} < 0
+\label{eq:condensador_sincrono}
+\end{equation}
+
+En esta condición, la máquina entrega reactivo capacitivo puro de manera suave y continua. Frente a los bancos de capacitores estáticos:
+\begin{enumerate}[leftmargin=*]
+    \item No introduce resonancias armónicas con transformadores y cargas no lineales de la red.
+    \item Ante cortocircuitos o huecos de tensión, la corriente inyectada depende de la diferencia $(E_0 - V)$, por lo que la inyección reactiva se mantiene o aumenta, mientras que en capacitores estáticos decae con $V^2$.
+    \item Aporta inercia sincrónica física real ($H$), amortiguando desviaciones transitorias de frecuencia, lo cual es vital en sistemas con alta penetración de generación renovable intermitente.
+\end{enumerate}
+
+\section{Técnicas de Puesta en Servicio}
+
+\subsection{Naturaleza oscilatoria del torque en reposo}
+Una limitación inherente del motor síncrono reside en que carece de par de arranque propio al conectarse directamente a la red ($M_{\text{arr}} = 0$).
+
+Estando el rotor detenido ($n = 0$) y excitado con corriente continua, el campo del estator rota instantáneamente a $n_s = 3000\text{ o }1500\text{ rpm}$ al energizarlo a $50\Hz$. Durante los primeros $10\ms$, un polo estatórico atrae a un polo rotórico hacia adelante; sin embargo, debido a la inercia mecánica ($J$) del rotor, este no llega a acelerar cuando, transcurridos otros $10\ms$, la polaridad del estator se invierte, ejerciendo una fuerza en sentido opuesto. El par instantáneo oscila a $50\Hz$ con valor medio nulo en cada ciclo:
+\begin{equation}
+\langle M \rangle = \frac{1}{T} \int_0^T M(t) \, dt = 0
+\label{eq:par_medio_cero}
+\end{equation}
+
+La máquina sólo experimenta vibraciones y zumbidos intensos sin lograr el giro. En la práctica industrial se recurre a tres metodologías para efectuar la puesta en marcha:
+
+\subsection{Puesta en marcha con devanado amortiguador}
+Es el procedimiento estándar más extendido en motores de mediana y gran envergadura~\cite{fraile2008}. En las zapatas polares del rotor se integra un bobinado amortiguador en cortocircuito (jaula de Leblanc).
+
+\begin{figure}[htbp]
+\centering
+\begin{circuitikz}[scale=0.78, transform shape]
+    \draw (0,1.0) to[L, l=$L_{\text{rot}}$] (1.8,1.0)
+          to[R, l=$R_{\text{rot}}$] (3.4,1.0)
+          to[short] (4.0,1.0);
+    
+    % Switch common node
+    \node[circ] (A) at (4.0,1.0) {};
+    
+    % Position 1: Startup with Rdesc
+    \node[circ] (P1) at (5.0,1.9) {};
+    \node[above, font=\scriptsize] at (5.0,1.9) {1: Arranque};
+    \draw (P1) to[short] (5.5,1.9)
+          to[R, l=$R_{\text{desc}}$] (7.2,1.9)
+          to[short] (7.2,0)
+          to[short] (0,0)
+          to[short] (0,1.0);
+          
+    % Position 2: Running with Ucc
+    \node[circ] (P2) at (5.0,0.1) {};
+    \node[below, font=\scriptsize] at (5.0,0.1) {2: Marcha};
+    \draw (P2) to[short] (5.5,0.1)
+          to[battery1, l_=$U_{\text{cc}}$] (7.2,0.1)
+          to[short] (7.2,0);
+          
+    % Switch lever pointing to P1
+    \draw[thick] (A) -- (4.85,1.75);
+\end{circuitikz}
+\caption{Circuito rotórico de arranque: conmutación entre resistencia de descarga $R_{\text{desc}}$ y excitación continua $U_{\text{cc}}$.}
+\label{fig:circuito_arranque_rotor}
+\end{figure}
+
+La secuencia operativa comprende los siguientes pasos:
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Cierre sobre la resistencia de descarga ($R_{\text{desc}}$):} Con el rotor detenido ($s = 1$), el campo estatórico induce tensiones de varios kilovoltios en el devanado inductor debido a su elevado número de espiras. Para impedir la perforación dieléctrica del aislamiento, el devanado rotórico se cierra sobre una resistencia no inductiva ($R_{\text{desc}} \approx 5 \text{ a } 10 \cdot R_{\text{rot}}$), como se esquematiza en la Fig.~\ref{fig:circuito_arranque_rotor}.
+    \item \textbf{Aceleración asíncrona:} Se conecta el estator a la red. El motor acelera como una máquina de inducción convencional mediante las corrientes inducidas en la jaula de Leblanc hasta alcanzar un deslizamiento reducido ($s \approx 0.02 - 0.05$, correspondiente al $95\,\% - 98\,\%$ de $n_s$).
+    \item \textbf{Enganche en sincronismo (\textit{Pull-in}):} Se conmuta la llave a la posición 2, desconectando $R_{\text{desc}}$ y conectando la fuente de continua $U_{\text{cc}}$. Los polos fijos del rotor se acoplan al campo giratorio, alcanzando el sincronismo permanente ($s = 0$). En régimen, las barras de la jaula dejan de cortar flujo, actuando luego como amortiguador de oscilaciones pendulares (\textit{hunting}).
+\end{enumerate}
+
+\subsection{Impulso mediante máquina auxiliar}
+Consiste en acoplar mecánicamente un motor más pequeño (de continua o de inducción con menor número de polos para sobrepasar $n_s$) que acelera la máquina síncrona en vacío hasta proximidades de su velocidad síncrona. A continuación, se excita el rotor, se sincroniza con la red en fase, frecuencia y magnitud de tensión (al igual que un alternador), se cierra el interruptor principal y se desenergiza la máquina auxiliar. Se emplea cuando la red de distribución no tolera corrientes elevadas de arranque.
+
+\subsection{Alimentación a frecuencia variable mediante convertidor estático}
+Es la alternativa predominante en instalaciones modernas con electrónica de potencia~\cite{chapman2012}. Se alimenta el estator a través de un inversor trifásico arrancando a frecuencia prácticamente nula ($f \to 0\Hz$) y elevando coordinadamente tensión y frecuencia bajo la consigna $V/f = \text{cte}$ para evitar la saturación del hierro. El campo rota con lentitud al inicio, permitiendo al rotor seguirlo desde el reposo con par pleno y sin picos de sobrecorriente.
+
+\section{Evaluación Frente a la Máquina de Inducción y Usos Típicos}
+
+\begin{table}[htbp]
+\caption{Contraste operativo entre máquinas síncronas y de inducción.}
+\label{tab:comparativa}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}p{2.3cm}p{3.0cm}p{3.0cm}@{}}
+\toprule
+\textbf{Parámetro} & \textbf{Motor Síncrono} & \textbf{Motor Asíncrono} \\
+\midrule
+Velocidad & Constante ($n = n_s$, $s = 0$) & Cae con la carga ($n < n_s$, $s > 0$) \\
+Factor de potencia & Regulable ($\cos\phi$ ind, $1$, cap) & Fijo inductivo ($\cos\phi \approx 0.8 - 0.85$) \\
+Rendimiento ($\eta$) & Muy alto ($> 96\,\% - 98\,\%$) & Moderado ($90\,\% - 94\,\%$) \\
+Entrehierro & Amplio ($1.5 \text{ a } 5\text{ mm}$) & Pequeño ($0.3 \text{ a } 1.5\text{ mm}$) \\
+Huecos de tensión & Par $\propto V$ (más robusto) & Par $\propto V^2$ (muy sensible) \\
+Par de arranque & Nulo ($M_{\text{arr}} = 0$) sin auxiliar & Autónomo ($1.5 - 2.5 M_n$) \\
+Costo y maniobra & Mayor (requiere excitación) & Bajo, simple y económico \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Sectores industriales de inserción}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Grandes accionamientos continuos ($P > 1\text{ MW}$):} Compresores centrífugos en petroquímica, estaciones de bombeo de agua y ventiladores mineros. La alta eficiencia ahorra importantes costos energéticos en régimen $24/7$ y la capacidad de operar a $\cos\phi = 1$ o en adelanto compensa el consumo inductivo de otras cargas de la planta.
+    \item \textbf{Cargas lentas de alto par (polos salientes):} Molinos de bolas en minería y trituradoras. Se diseñan con un número elevado de polos ($2p = 24 \text{ a } 48$) para acoplarse directamente al eje de trabajo, eliminando cajas reductoras de alto mantenimiento.
+    \item \textbf{Compensación dinámica de redes (Condensadores síncronos):} Subestaciones de transmisión eléctrica (CAMMESA) para soporte de tensión e inyección de inercia síncrona rotatoria.
+    \item \textbf{Servomotores PMSM (Imanes Permanentes):} En robótica, máquinas herramienta CNC y propulsión eléctrica vehicular con control vectorial orientado al campo (FOC), donde se busca máxima densidad de par y rápida respuesta dinámica.
+\end{enumerate}
+
+\section{Cierre y Consideraciones Finales}
+
+El motor síncrono constituye una máquina singular dentro de los accionamientos de corriente alterna gracias a la rigidez absoluta de su velocidad de rotación ($s = 0$) y a la posibilidad exclusiva de gestionar de forma desacoplada la potencia reactiva mediante el control de la excitación rotórica.
+
+A través del modelo de Behn-Eschenburg y las Curvas en V de Mordey, se comprueba cómo la sobreexcitación permite emplear la máquina como compensador síncrono, proveyendo regulación continua de tensión e inercia física a las redes eléctricas. Aunque en reposo el par medio resulta nulo por la alternancia a $50\Hz$, este aspecto se resuelve eficazmente mediante el arranque asíncrono con jaula de Leblanc y resistencia de descarga, o mediante convertidores estáticos de frecuencia, consolidando a esta máquina en los accionamientos de mayor potencia y exigencia de la industria.
+
+\begin{thebibliography}{99}
+
+\bibitem{fraile2008}
+J.~Fraile~Mora, \emph{Máquinas Eléctricas}, 6ta~ed. Madrid: McGraw-Hill, 2008, cap.~5.
+
+\bibitem{chapman2012}
+S.~J.~Chapman, \emph{Máquinas Eléctricas}, 5ta~ed. México: McGraw-Hill, 2012.
+
+\bibitem{apuntes_utn}
+M.~Casasnovas y R.~García~Scarabosio, \emph{Filminas y Apuntes de Cátedra: Máquinas e Instalaciones Eléctricas}, UTN-FRC, 2026.
+
+\end{thebibliography}
+
+\end{document}

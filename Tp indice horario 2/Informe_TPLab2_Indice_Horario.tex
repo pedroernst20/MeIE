@@ -1,0 +1,399 @@
+\documentclass[11pt,a4paper]{article}
+
+% --- Paquetes Básicos y Carga de Fuentes ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{lmodern}
+
+% --- Matemáticas ---
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+
+% --- Configuración de Página y Márgenes ---
+\usepackage{geometry}
+\geometry{top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm}
+
+% --- Tablas y Posicionamiento ---
+\usepackage{booktabs}   % Líneas de tabla profesionales
+\usepackage{array}      % Alineamiento avanzado
+\usepackage{tabularx}   % Tablas de ancho fijo con columnas autoajustables
+\usepackage{multirow}   % Celdas de múltiples filas
+\usepackage{float}      % Control estricto de posición de flotantes [H]
+
+% --- Gráficos ---
+\usepackage{graphicx}
+\usepackage{subcaption} % Subfiguras
+
+% --- Colores y Cajas ---
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+% Definición de Colores Corporativos (UTN)
+\definecolor{utnblue}{HTML}{003366}
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{softblue}{HTML}{E8F0F8}
+\definecolor{accentblue}{HTML}{4A90E2}
+\definecolor{lightgray}{HTML}{F7F7F7}
+
+% Estilos para tcolorbox
+\newtcolorbox{infobox}[2][]{
+  colback=softblue,
+  colframe=utnblue,
+  fonttitle=\bfseries\color{white},
+  title={#2},
+  arc=3mm,
+  boxrule=1.5pt,
+  enhanced,
+  breakable,
+  #1
+}
+
+% --- Encabezados y Pies de Página (fancyhdr) ---
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\fontsize{9}{11}\selectfont UTN FRC -- Departamento de Ingeniería Electrónica}
+\fancyhead[R]{\fontsize{9}{11}\selectfont Máquinas e Instalaciones Eléctricas}
+\fancyfoot[L]{\fontsize{9}{11}\selectfont Trabajo Práctico de Laboratorio N° 2}
+\fancyfoot[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% --- Enlaces y Metadatos PDF ---
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=utnblue,
+    filecolor=magenta,      
+    urlcolor=accentblue,
+    pdftitle={Trabajo Practico de Laboratorio 2 - Indice Horario en Transformadores},
+    pdfpagemode=FullScreen,
+}
+
+\begin{document}
+
+% ==============================================================================
+% CARÁTULA
+% ==============================================================================
+\begin{titlepage}
+    \centering
+    \par\vspace{1.5cm}
+    {\scshape\LARGE Universidad Tecnológica Nacional \par}
+    {\scshape\Large Facultad Regional Córdoba \par}
+    \vspace{0.5cm}
+    {\large\bfseries Departamento de Ingeniería Electrónica \par}
+    \vspace{1.5cm}
+    
+    \begin{tcolorbox}[colframe=utnblue, colback=white, boxrule=2pt, arc=4mm, halign=center, valign=center, height=4.5cm]
+        \vspace{0.2cm}
+        {\scshape\Large\bfseries Máquinas e Instalaciones Eléctricas \par}
+        \vspace{0.5cm}
+        {\Huge\bfseries Trabajo Práctico de Laboratorio N° 2 \par}
+        \vspace{0.3cm}
+        {\Large\bfseries ``ÍNDICE HORARIO EN TRANSFORMADORES'' \par}
+    \end{tcolorbox}
+    
+    \vspace{1.5cm}
+    \begin{flushleft}
+        \textbf{Docentes:} \\
+        \hspace{0.5cm} Titular: Ing. Esp. Marcelo Casasnovas \\
+        \hspace{0.5cm} JTP: Ing. Rodrigo García Scarabosio \\
+        \vspace{0.5cm}
+        \textbf{Integrante:} \\
+        \hspace{0.5cm} Estudiante: Ernst Pedro (Legajo 400624) -- Curso 4R2 \\
+        \vspace{0.5cm}
+        \textbf{Fecha de Realización:} 22 de Junio de 2026 \\
+        \textbf{Fecha de Entrega:} 23 de Junio de 2026
+    \end{flushleft}
+    
+    \vfill
+    {\large Año 2026 \par}
+\end{titlepage}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ==============================================================================
+% 1. INTRODUCCIÓN
+% ==============================================================================
+\section{Introducción y Objetivos}
+En los sistemas trifásicos de energía eléctrica, el acoplamiento magnético entre los devanados primario y secundario de un transformador puede realizarse mediante diversas configuraciones de conexión eléctrica (estrella, triángulo o zigzag). Debido a las características geométricas de los devanados en las columnas del núcleo y al sentido de arrollamiento de las bobinas, las tensiones compuestas en bornes del secundario pueden presentar un desfasaje angular respecto de las tensiones compuestas aplicadas al primario.
+
+El \textbf{índice horario} es un parámetro normalizado que representa este desfasaje angular expresado como un múltiplo de $30^\circ$. Por convención internacional:
+\begin{enumerate}
+    \item Se sitúa el vector de tensión compuesta de referencia del lado de alta tensión (AT) en la posición de las 12 en un reloj analógico (ángulo $0^\circ$).
+    \item Se sitúa el vector de tensión compuesta homólogo del lado de baja tensión (BT). El desfasaje de BT respecto a AT se mide en sentido horario (retraso).
+    \item Cada hora en el reloj corresponde a un retraso de la tensión secundaria de $30^\circ$. De este modo, un índice horario $N$ equivale a un desfasaje de retraso de $\theta = N \cdot 30^\circ$.
+\end{enumerate}
+
+\subsection{Objetivos del Trabajo Práctico}
+\begin{itemize}
+    \item Simular y verificar de manera interactiva las configuraciones típicas de índices horarios en transformadores trifásicos utilizando el simulador web \textit{Aula Moisan} de la Universidad de Valladolid.
+    \item Obtener las capturas de pantalla de los diagramas fasoriales y esquemas de conexión para las seis configuraciones establecidas por la cátedra, además de un ejemplo de análisis.
+    \item Justificar teóricamente los resultados fasoriales a partir del análisis del sentido de devanado (polaridad Estrella 1 vs Estrella 2) y las conexiones físicas del primario y secundario.
+\end{itemize}
+
+% ==============================================================================
+% 2. MARCO TEÓRICO
+% ==============================================================================
+\section{Marco Teórico}
+Los transformadores trifásicos se clasifican en grupos de conexión según el desfasaje angular que introducen. Los devanados montados sobre una misma columna magnética del transformador están sometidos al mismo flujo común, por lo que las fuerzas electromotrices (f.e.m.) inducidas en ellos están rigurosamente en fase o en oposición de fase (desfasaje de $180^\circ$), dependiendo del sentido de bobinado seleccionado.
+
+\subsection{Tipos de Conexiones}
+\begin{itemize}
+    \item \textbf{Estrella (Y / y):} Se unen los extremos de salida de las tres bobinas en un punto común denominado neutro ($N$/$n$). Las tensiones de fase de los devanados coinciden con las tensiones simples de la red ($V_F = V_L/\sqrt{3}$).
+    \item \textbf{Triángulo (D / d):} Se conecta el final de cada bobina al principio de la siguiente en anillo cerrado. La tensión en cada bobina es igual a la tensión de línea aplicada ($V_F = V_L$).
+    \item \textbf{Zigzag (Z / z):} Cada fase del secundario se compone de dos mitades bobinadas sobre dos columnas distintas del núcleo, conectadas en serie-oposición. Esto equilibra las caídas de tensión cuando hay cargas desbalanceadas con neutro cargado.
+\end{itemize}
+
+\subsection{Polaridad del Arrollamiento (Estrella 1 y Estrella 2)}
+En la plataforma \textit{Aula Moisan}, se diferencian configuraciones de devanado con números 1 y 2:
+\begin{itemize}
+    \item \textbf{Opción 1 (ej. Estrella 1, Triángulo 1, Zigzag 1):} Corresponde al conexionado directo estándar, donde los terminales homólogos se conectan de manera directa, manteniendo los vectores de tensión en concordancia de fase ($0^\circ$).
+    \item \textbf{Opción 2 (ej. Estrella 2, Triángulo 2, Zigzag 2):} Invierte físicamente los terminales de las bobinas de cada fase. Esta inversión de polaridad introduce un desfase intrínseco de $180^\circ$ (equivalente a 6 horas en el reloj).
+\end{itemize}
+
+\newpage
+
+% ==============================================================================
+% 3. DESARROLLO EXPERIMENTAL Y CONFIGURACIONES
+% ==============================================================================
+\section{Desarrollo Experimental y Análisis de Configuraciones}
+A continuación se presentan las capturas de pantalla obtenidas en el simulador \textit{Aula Moisan} para cada una de las configuraciones solicitadas por la cátedra, acompañadas de su justificación teórica y análisis fasorial. En todas las simulaciones se utilizó una secuencia de alimentación directa (L1-L2-L3) y un mapeo de salida directo (Salida L1-L2-L3).
+
+% --- CONFIGURACIÓN Yy0 ---
+\subsection{Configuración Yy0 (Índice Horario 0 -- Desfasaje $0^\circ$)}
+\textbf{Parámetros en el simulador:}
+\begin{itemize}
+    \item Alimentación: L1-L2-L3
+    \item Conexión Primario: Estrella 1 (Y)
+    \item Conexión Secundario: Estrella 1 (y)
+    \item Conexión Salida: Salida L1-L2-L3
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{Imagenes/Yy0.png}
+    \caption{Simulación Aula Moisan para la configuración Yy0.}
+    \label{fig:Yy0}
+\end{figure}
+
+\textbf{Justificación Teórica y Fasorial:}
+Al utilizar la conexión Estrella 1 tanto en el primario como en el secundario, los devanados del primario ($A, B, C$) y del secundario ($a, b, c$) están arrollados en el mismo sentido y conectados al punto neutro por sus bornes homólogos correspondientes. 
+\begin{equation}
+    \vec{V}_{an} \parallel \vec{V}_{AN} \quad \implies \quad \vec{V}_{ab} \parallel \vec{V}_{AB}
+\end{equation}
+Las tensiones de fase de BT están rigurosamente en fase con las de AT. Por lo tanto, las tensiones compuestas no presentan desfasaje relativo ($\theta = 0^\circ$), ubicando el fasor del secundario en coincidencia exacta con las 12 del reloj, lo que determina el índice horario \textbf{Yy0}.
+
+\newpage
+
+% --- CONFIGURACIÓN Yy6 ---
+\subsection{Configuración Yy6 (Índice Horario 6 -- Desfasaje $180^\circ$)}
+\textbf{Parámetros en el simulador:}
+\begin{itemize}
+    \item Alimentación: L1-L2-L3
+    \item Conexión Primario: Estrella 1 (Y)
+    \item Conexión Secundario: Estrella 2 (y)
+    \item Conexión Salida: Salida L1-L2-L3
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{Imagenes/Yy6.png}
+    \caption{Simulación Aula Moisan para la configuración Yy6.}
+    \label{fig:Yy6}
+\end{figure}
+
+\textbf{Justificación Teórica y Fasorial:}
+El primario se conecta en Estrella 1, pero el secundario se configura en Estrella 2. La conexión Estrella 2 invierte las conexiones de los bornes de salida en el secundario (el punto neutro secundario se forma uniendo los extremos opuestos de las bobinas en comparación con Estrella 1).
+\begin{equation}
+    \vec{V}_{an} = -\vec{V}_{AN} = \vec{V}_{AN} \angle 180^\circ \quad \implies \quad \vec{V}_{ab} = \vec{V}_{AB} \angle 180^\circ
+\end{equation}
+Esto invierte el sentido físico de los vectores de tensión del secundario respecto al primario. El fasor secundario se desfasa exactamente $180^\circ$ en retraso, lo que representa una rotación de 6 horas en el reloj analógico, resultando en el índice horario \textbf{Yy6}.
+
+\newpage
+
+% --- CONFIGURACIÓN Yd5 ---
+\subsection{Configuración Yd5 (Índice Horario 5 -- Desfasaje $150^\circ$)}
+\textbf{Parámetros en el simulador:}
+\begin{itemize}
+    \item Alimentación: L1-L2-L3
+    \item Conexión Primario: Estrella 2 (Y)
+    \item Conexión Secundario: Triángulo 1 (d)
+    \item Conexión Salida: Salida L1-L2-L3
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{Imagenes/Yd5.png}
+    \caption{Simulación Aula Moisan para la configuración Yd5.}
+    \label{fig:Yd5}
+\end{figure}
+
+\textbf{Justificación Teórica y Fasorial:}
+En una conexión Yd estándar, la tensión de línea del secundario (Delta) se asocia directamente a la tensión de fase del devanado correspondiente. 
+\begin{itemize}
+    \item Con Primario en Estrella 1 y Secundario en Triángulo 1, se obtiene la configuración estándar \textbf{Yd11} (retraso de $330^\circ$, equivalente a un adelanto de $30^\circ$).
+    \item Al configurar el Primario en Estrella 2 (inversión de $180^\circ$ o 6 horas en el reloj), todos los vectores de tensión del primario rotan $180^\circ$ respecto del caso Yd11.
+\end{itemize}
+Matemáticamente, si el desfasaje inicial del grupo es $-30^\circ$ (11 horas) y restamos $180^\circ$ debido al primario invertido:
+\begin{equation}
+    \theta = 330^\circ - 180^\circ = 150^\circ \quad \implies \quad N = \frac{150^\circ}{30^\circ} = 5
+\end{equation}
+Esto ubica al fasor compuesto del secundario a las 5 en el reloj, resultando en el índice horario \textbf{Yd5}.
+
+\newpage
+
+% --- CONFIGURACIÓN Yd11 ---
+\subsection{Configuración Yd11 (Índice Horario 11 -- Desfasaje $330^\circ$ / Adelanto de $30^\circ$)}
+\textbf{Parámetros en el simulador:}
+\begin{itemize}
+    \item Alimentación: L1-L2-L3
+    \item Conexión Primario: Estrella 1 (Y)
+    \item Conexión Secundario: Triángulo 1 (d)
+    \item Conexión Salida: Salida L1-L2-L3
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{Imagenes/Yd11.png}
+    \caption{Simulación Aula Moisan para la configuración Yd11.}
+    \label{fig:Yd11}
+\end{figure}
+
+\textbf{Justificación Teórica y Fasorial:}
+Esta es la conexión estrella-triángulo estándar utilizada comúnmente en transformadores reductores.
+\begin{itemize}
+    \item Las tensiones compuestas del primario $V_{AB}$ se encuentran a $30^\circ$ respecto de su tensión simple de fase $V_{AN}$ (debido a la estrella primaria: $\vec{V}_{AB} = \sqrt{3} \vec{V}_{AN} \angle 30^\circ$).
+    \item En el secundario conectado en triángulo ($d$), la tensión simple inducida en el devanado de la columna A es $\vec{V}_{ab}$, la cual está en fase con $\vec{V}_{AN}$ ($\vec{V}_{ab} \parallel \vec{V}_{AN}$).
+\end{itemize}
+Por lo tanto, la tensión de BT $\vec{V}_{ab}$ adelanta $30^\circ$ a la tensión de AT $\vec{V}_{AB}$ (lo que equivale a un retraso de $330^\circ$ en sentido horario):
+\begin{equation}
+    \theta = 360^\circ - 30^\circ = 330^\circ \quad \implies \quad N = \frac{330^\circ}{30^\circ} = 11
+\end{equation}
+El fasor compuesto del secundario apunta a las 11 del reloj analógico, resultando en el índice horario \textbf{Yd11}.
+
+\newpage
+
+% --- CONFIGURACIÓN Yz5 ---
+\subsection{Configuración Yz5 (Índice Horario 5 -- Desfasaje $150^\circ$)}
+\textbf{Parámetros en el simulador:}
+\begin{itemize}
+    \item Alimentación: L1-L2-L3
+    \item Conexión Primario: Estrella 1 (Y)
+    \item Conexión Secundario: Zig zag 3 (z)
+    \item Conexión Salida: Salida L1-L2-L3
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{Imagenes/Yz5.png}
+    \caption{Simulación Aula Moisan para la configuración Yz5.}
+    \label{fig:Yz5}
+\end{figure}
+
+\textbf{Justificación Teórica y Fasorial:}
+En la conexión zigzag ($z$), la f.e.m. de fase del secundario se obtiene sumando vectorialmente las tensiones de dos semi-devanados colocados en columnas consecutivas del núcleo magnético.
+Para la configuración de salida Zigzag 3:
+\begin{equation}
+    \vec{V}_{an} = \vec{V}_{a1} - \vec{V}_{b2}
+\end{equation}
+Donde $\vec{V}_{a1}$ es la tensión del semi-devanado en la columna A (en fase con $\vec{V}_{AN}$) y $\vec{V}_{b2}$ es la tensión del semi-devanado en la columna B (en fase con $\vec{V}_{BN}$). 
+La combinación fasorial de esta resta introduce un desfase intrínseco de $30^\circ$ en el voltaje de fase respecto del caso Yy. Dependiendo de cómo se asocien físicamente los terminales de las bobinas (Zigzag 3), la tensión resultante del secundario se desfasa en retraso $150^\circ$ respecto a la de alimentación, marcando las 5 del reloj analógico. Esto determina el índice \textbf{Yz5}.
+
+\newpage
+
+% --- CONFIGURACIÓN Yz11 ---
+\subsection{Configuración Yz11 (Índice Horario 11 -- Desfasaje $330^\circ$ / Adelanto de $30^\circ$)}
+\textbf{Parámetros en el simulador:}
+\begin{itemize}
+    \item Alimentación: L1-L2-L3
+    \item Conexión Primario: Estrella 1 (Y)
+    \item Conexión Secundario: Zig zag 1 (z)
+    \item Conexión Salida: Salida L1-L2-L3
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{Imagenes/Yz11.png}
+    \caption{Simulación Aula Moisan para la configuración Yz11.}
+    \label{fig:Yz11}
+\end{figure}
+
+\textbf{Justificación Teórica y Fasorial:}
+El primario está en Estrella 1 y el secundario en la configuración Zigzag 1. Para esta configuración:
+\begin{equation}
+    \vec{V}_{an} = \vec{V}_{a1} - \vec{V}_{c2}
+\end{equation}
+La tensión del secundario de la fase $a$ es la suma del semi-devanado de la columna A ($\vec{V}_{a1}$ en fase con $\vec{V}_{AN}$) y el semi-devanado de la columna C con polaridad opuesta ($-\vec{V}_{c2}$ en oposición a $\vec{V}_{CN}$).
+La suma fasorial da como resultado un vector $\vec{V}_{an}$ que se encuentra a $30^\circ$ en adelanto respecto a $\vec{V}_{AN}$.
+Como el primario está en Estrella 1, la tensión compuesta $\vec{V}_{AB}$ adelanta $30^\circ$ a $\vec{V}_{AN}$.
+Al calcular la diferencia relativa, la tensión compuesta de BT $\vec{V}_{ab}$ del zigzag secundario resulta desfasada en adelanto $30^\circ$ respecto del primario ($330^\circ$ en retraso horario):
+\begin{equation}
+    \theta = 330^\circ \quad \implies \quad N = 11
+\end{equation}
+Esto ubica al fasor compuesto del secundario a las 11 en el reloj, resultando en el índice horario \textbf{Yz11}.
+
+\newpage
+
+% --- CONFIGURACIÓN DE EJEMPLO Dy7 ---
+\subsection{Configuración de Ejemplo: Dy7 (Índice Horario 7 -- Desfasaje $210^\circ$)}
+\textbf{Parámetros en el simulador:}
+\begin{itemize}
+    \item Alimentación: L1-L2-L3
+    \item Conexión Primario: Triángulo 1 (D)
+    \item Conexión Secundario: Estrella 2 (y)
+    \item Conexión Salida: Salida L1-L2-L3
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{Imagenes/Dy7.png}
+    \caption{Simulación Aula Moisan para la configuración de ejemplo Dy7.}
+    \label{fig:Dy7}
+\end{figure}
+
+\textbf{Justificación Teórica y Fasorial:}
+Esta configuración corresponde a un transformador Triángulo-Estrella con polaridad invertida en el secundario (Estrella 2):
+\begin{itemize}
+    \item En la conexión Triángulo-Estrella estándar (Dy1), las tensiones del secundario se retrasan $30^\circ$ (1 o'clock) respecto del primario.
+    \item Al seleccionar Estrella 2 en lugar de Estrella 1 en el secundario, se introduce un desfase adicional de $180^\circ$ (inversión de polaridad).
+\end{itemize}
+Por lo tanto, sumando los desfasajes angulares:
+\begin{equation}
+    \theta = 30^\circ + 180^\circ = 210^\circ \quad \implies \quad N = \frac{210^\circ}{30^\circ} = 7
+\end{equation}
+El fasor compuesto del secundario se ubica a las 7 del reloj analógico, determinando el índice horario \textbf{Dy7}.
+
+\newpage
+
+% ==============================================================================
+% 4. CONCLUSIONES
+% ==============================================================================
+\section{Conclusiones y Observaciones Generales}
+A partir del análisis teórico y la simulación interactiva realizada en la plataforma \textit{Aula Moisan}, se pueden obtener las siguientes conclusiones de carácter general:
+
+\begin{enumerate}
+    \item \textbf{Grupos de Conexión y Desfasajes:}
+    Las conexiones trifásicas se pueden clasificar en dos grandes grupos según su desfasaje intrínseco:
+    \begin{itemize}
+        \item \textbf{Grupo de índices pares (0, 2, 4, 6, 8, 10):} Se obtiene cuando ambos devanados presentan el mismo tipo de conexión en cuanto a simetría fasorial de sus f.e.m. (conexiones homogéneas como Yy y Dd).
+        \item \textbf{Grupo de índices impares (1, 3, 5, 7, 9, 11):} Se obtiene cuando los devanados tienen conexiones distintas (conexiones heterogéneas como Yd, Dy, Yz, Dz).
+    \end{itemize}
+    
+    \item \textbf{Efecto de la Polaridad de Conexión (1 vs 2):}
+    Se comprobó que el sentido del devanado de las bobinas es determinante en el índice horario. Al pasar de la opción 1 a la opción 2 en cualquiera de las conexiones (por ejemplo, de Estrella 1 a Estrella 2, o de Triángulo 1 a Triángulo 2), se invierten los terminales eléctricos de salida, lo que genera una rotación rígida de todos los fasores de tensión de $180^\circ$ (desplazamiento de exactamente 6 horas en el reloj). Esto permite transformar, por ejemplo, un Yy0 en Yy6, un Yd11 en Yd5, o un Yz11 en Yz5.
+    
+    \item \textbf{Importancia Industrial y Práctica:}
+    Determinar correctamente el índice horario de un transformador trifásico es de vital importancia práctica en ingeniería eléctrica. Cuando se requiere acoplar dos o más transformadores en paralelo para alimentar una carga común, es un \textbf{requisito obligatorio e ineludible} que ambos posean el mismo índice horario.
+    Si se conectaran en paralelo dos transformadores con índices horarios diferentes (por ejemplo, Yy0 e Yy6), existiría una diferencia de tensión significativa entre sus bornes homólogos del secundario. Esta tensión diferencial provocaría la circulación de corrientes de cortocircuito extremadamente elevadas entre las máquinas, dañándolas de forma severa y destruyendo la instalación eléctrica.
+    
+    \item \textbf{Utilidad del Simulador Aula Moisan:}
+    La utilización del simulador web \textit{Aula Moisan} facilitó enormemente la visualización interactiva de cómo los cambios de conexiones modifican físicamente los fasores y la red de alimentación, cerrando la brecha entre la abstracción matemática vectorial y el conexionado eléctrico real.
+\end{enumerate}
+
+\end{document}

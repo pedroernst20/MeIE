@@ -1,0 +1,1784 @@
+\documentclass{plantilla}
+\usepackage{tabularx}
+
+% Configuraciones adicionales para TikZ y Circuitikz
+\tikzset{
+  no contact/.style={
+    minimum width=0.6cm,
+    minimum height=0.5cm,
+    fill=white,
+    path picture={
+      \draw[thick] (path picture bounding box.west) -- ([xshift=-1.5mm]path picture bounding box.center);
+      \draw[thick] ([xshift=-1.5mm]path picture bounding box.north) -- ([xshift=-1.5mm]path picture bounding box.south);
+      \draw[thick] ([xshift=1.5mm]path picture bounding box.north) -- ([xshift=1.5mm]path picture bounding box.south);
+      \draw[thick] ([xshift=1.5mm]path picture bounding box.center) -- (path picture bounding box.east);
+    }
+  },
+  nc contact/.style={
+    minimum width=0.6cm,
+    minimum height=0.5cm,
+    fill=white,
+    path picture={
+      \draw[thick] (path picture bounding box.west) -- ([xshift=-1.5mm]path picture bounding box.center);
+      \draw[thick] ([xshift=-1.5mm]path picture bounding box.north) -- ([xshift=-1.5mm]path picture bounding box.south);
+      \draw[thick] ([xshift=1.5mm]path picture bounding box.north) -- ([xshift=1.5mm]path picture bounding box.south);
+      \draw[thick] ([xshift=-2.2mm]path picture bounding box.south) -- ([xshift=2.2mm]path picture bounding box.north);
+      \draw[thick] ([xshift=1.5mm]path picture bounding box.center) -- (path picture bounding box.east);
+    }
+  },
+  coil/.style={
+    minimum width=0.6cm,
+    minimum height=0.5cm,
+    fill=white,
+    path picture={
+      \draw[thick] (path picture bounding box.west) -- ([xshift=-2.2mm]path picture bounding box.center);
+      \draw[thick] ([xshift=-2.2mm]path picture bounding box.north) to[out=-110,in=110] ([xshift=-2.2mm]path picture bounding box.south);
+      \draw[thick] ([xshift=2.2mm]path picture bounding box.north) to[out=-70,in=70] ([xshift=2.2mm]path picture bounding box.south);
+      \draw[thick] ([xshift=2.2mm]path picture bounding box.center) -- (path picture bounding box.east);
+    }
+  },
+  coil set/.style={
+    minimum width=0.6cm,
+    minimum height=0.5cm,
+    fill=white,
+    path picture={
+      \draw[thick] (path picture bounding box.west) -- ([xshift=-2.2mm]path picture bounding box.center);
+      \draw[thick] ([xshift=-2.2mm]path picture bounding box.north) to[out=-110,in=110] ([xshift=-2.2mm]path picture bounding box.south);
+      \draw[thick] ([xshift=2.2mm]path picture bounding box.north) to[out=-70,in=70] ([xshift=2.2mm]path picture bounding box.south);
+      \node at (path picture bounding box.center) {\tiny S};
+      \draw[thick] ([xshift=2.2mm]path picture bounding box.center) -- (path picture bounding box.east);
+    }
+  },
+  coil reset/.style={
+    minimum width=0.6cm,
+    minimum height=0.5cm,
+    fill=white,
+    path picture={
+      \draw[thick] (path picture bounding box.west) -- ([xshift=-2.2mm]path picture bounding box.center);
+      \draw[thick] ([xshift=-2.2mm]path picture bounding box.north) to[out=-110,in=110] ([xshift=-2.2mm]path picture bounding box.south);
+      \draw[thick] ([xshift=2.2mm]path picture bounding box.north) to[out=-70,in=70] ([xshift=2.2mm]path picture bounding box.south);
+      \node at (path picture bounding box.center) {\tiny R};
+      \draw[thick] ([xshift=2.2mm]path picture bounding box.center) -- (path picture bounding box.east);
+    }
+  },
+  coil neg/.style={
+    minimum width=0.6cm,
+    minimum height=0.5cm,
+    fill=white,
+    path picture={
+      \draw[thick] (path picture bounding box.west) -- ([xshift=-2.2mm]path picture bounding box.center);
+      \draw[thick] ([xshift=-2.2mm]path picture bounding box.north) to[out=-110,in=110] ([xshift=-2.2mm]path picture bounding box.south);
+      \draw[thick] ([xshift=2.2mm]path picture bounding box.north) to[out=-70,in=70] ([xshift=2.2mm]path picture bounding box.south);
+      \draw[thick] ([xshift=-2.5mm]path picture bounding box.south) -- ([xshift=2.5mm]path picture bounding box.north);
+      \draw[thick] ([xshift=2.2mm]path picture bounding box.center) -- (path picture bounding box.east);
+    }
+  },
+  block/.style={
+    draw,
+    rectangle,
+    thick,
+    minimum width=1.4cm,
+    minimum height=0.8cm,
+    fill=white,
+    align=center,
+    font=\tiny
+  }
+}
+
+\materia{Máquinas e Instalaciones Eléctricas}
+\comision{4R2}
+\titulo{Trabajo Práctico de Laboratorio Nº 3\\Controladores Lógicos Programables: Prácticas de Diagramas de Contactos}
+\autores{Ernst, Pedro \\ Legajo: 400624}
+
+\begin{document}
+
+\maketitle
+
+\section{Resolución de las Consignas}
+
+\subsection{Ejercicio 1: Compuerta AND}
+\textbf{Consigna:} \textit{Construya un diagrama de contactos que realice la operación lógica Y (AND) entre dos entradas y active una salida.}
+
+\subsubsection{Expresión Booleana}
+La función AND modela la conjunción lógica. Su salida es verdadera si y solo si todas las variables de entrada son simultáneamente verdaderas:
+\begin{equation}
+Q_0 = I_0 \cdot I_1
+\end{equation}
+
+\subsubsection{Tabla de Verdad}
+La Tabla~\ref{tab:and_truth} muestra las cuatro combinaciones posibles para las señales de entrada y la salida correspondiente.
+
+\begin{table}[H]
+\centering
+\caption{Tabla de verdad de la función AND}
+\label{tab:and_truth}
+\begin{tabular}{ccc}
+\toprule
+\textbf{$I_0$} & \textbf{$I_1$} & \textbf{$Q_0$} \\
+\midrule
+0 & 0 & 0 \\
+0 & 1 & 0 \\
+1 & 0 & 0 \\
+1 & 1 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Diagrama Ladder}
+La compuerta AND se representa mediante la conexión en serie de contactos normalmente abiertos (NA). Físicamente, el riel izquierdo actúa como la línea con potencial de tensión y el riel derecho como el neutro. Para que la corriente lógica alcance la bobina de salida, es indispensable que ambos contactos estén cerrados simultáneamente, estableciendo un camino eléctrico cerrado.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw[thick] (0,0.6) -- (0,-0.6);
+  \draw[thick] (7,0.6) -- (7,-0.6);
+  \draw[thick] (0,0) -- (7,0);
+  \node[no contact] at (1.5,0) {};
+  \node[above] at (1.5,0.2) {$I_0$};
+  \node[no contact] at (3.5,0) {};
+  \node[above] at (3.5,0.2) {$I_1$};
+  \node[coil] at (5.5,0) {};
+  \node[above] at (5.5,0.2) {$Q_0$};
+\end{tikzpicture}
+\caption{Diagrama de contactos de la compuerta AND.}
+\label{fig:and}
+\end{figure}
+
+\subsubsection{Descripción del Funcionamiento}
+Durante el ciclo de escaneo (scan cycle) del PLC, el microcontrolador realiza en primer lugar la lectura de los canales de entrada físicos asignados a las direcciones $I_0$ y $I_1$. Si ambos bornes reciben tensión física (por ejemplo, 24VCC entregados por pulsadores o interruptores cerrados), las respectivas variables lógicas en memoria se actualizan al estado alto (1). Posteriormente, el PLC evalúa el rung en orden de ejecución de izquierda a derecha. Al encontrar que el contacto $I_0$ es verdadero, continúa la rama y evalúa el contacto $I_1$. Dado que este también es verdadero, el flujo de corriente virtual alcanza el elemento de salida y activa la dirección de memoria $Q_0$. Al final del ciclo de scan (etapa de actualización de salidas), el PLC excita el transistor o relé físico de salida asociado a $Q_0$, permitiendo alimentar la carga externa conectada. Si cualquiera de las dos entradas físicas pierde alimentación, la cadena lógica se interrumpe y la salida $Q_0$ se desenergiza inmediatamente en el mismo ciclo.
+
+\subsection{Ejercicio 2: Compuerta OR}
+\textbf{Consigna:} \textit{Construya un diagrama de contactos que realice la operación lógica O (OR) entre dos entradas y active una salida.}
+
+\subsubsection{Expresión Booleana}
+La función OR representa la disyunción lógica. La salida toma el valor lógico alto si al menos una de las entradas es verdadera:
+\begin{equation}
+Q_0 = I_0 + I_1
+\end{equation}
+
+\subsubsection{Tabla de Verdad}
+\begin{table}[H]
+\centering
+\caption{Tabla de verdad de la función OR}
+\begin{tabular}{ccc}
+\toprule
+\textbf{$I_0$} & \textbf{$I_1$} & \textbf{$Q_0$} \\
+\midrule
+0 & 0 & 0 \\
+0 & 1 & 1 \\
+1 & 0 & 1 \\
+1 & 1 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Diagrama Ladder}
+La compuerta OR se modela mediante la conexión en paralelo de contactos normalmente abiertos (NA), creando dos caminos lógicos alternativos para alimentar la bobina de salida.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw[thick] (0,0.8) -- (0,-0.8);
+  \draw[thick] (7,0.8) -- (7,-0.8);
+  
+  \draw[thick] (0,0.4) -- (7,0.4);
+  \node[no contact] at (1.5,0.4) {};
+  \node[above] at (1.5,0.6) {$I_0$};
+  
+  \draw[thick] (0.8,0.4) -- (0.8,-0.4) -- (1.0,-0.4);
+  \node[no contact] at (1.5,-0.4) {};
+  \node[above] at (1.5,-0.2) {$I_1$};
+  \draw[thick] (2.0,-0.4) -- (2.2,-0.4) -- (2.2,0.4);
+  
+  \node[coil] at (5.5,0.4) {};
+  \node[above] at (5.5,0.6) {$Q_0$};
+\end{tikzpicture}
+\caption{Diagrama de contactos de la compuerta OR.}
+\label{fig:or}
+\end{figure}
+
+\subsubsection{Descripción del Funcionamiento}
+Al ejecutarse el ciclo de scan, el PLC evalúa los caminos lógicos en paralelo del primer bloque. Si la entrada física $I_0$ posee tensión, el contacto NA se cierra en el plano de memoria virtual y la corriente lógica fluye por el ramal superior directo hacia la bobina de salida $Q_0$. Si por el contrario $I_0$ es falso pero $I_1$ se encuentra activo, el ramal inferior se cierra y la corriente virtual bordea el primer contacto por el desvío vertical inferior para alimentar la bobina. En el caso de que ambas señales de entrada estén presentes simultáneamente, ambos caminos cierran y la salida se activa del mismo modo. La única condición bajo la cual la salida $Q_0$ permanece desactivada es cuando ambas señales físicas de entrada $I_0$ e $I_1$ se encuentran en 0V, dejando sin suministro de continuidad eléctrica virtual a la bobina al final del barrido lúdico de la CPU.
+
+\subsection{Ejercicio 3: Compuerta NOT}
+\textbf{Consigna:} \textit{Construya dos diagramas de contactos distintos que realicen la operación lógica NO (NOT) de una entrada y active una salida.}
+
+\subsubsection{Expresión Booleana}
+La función NOT realiza la inversión de estado del operando único:
+\begin{equation}
+Q_0 = \bar{I}_0
+\end{equation}
+
+\subsubsection{Tabla de Verdad}
+\begin{table}[H]
+\centering
+\caption{Tabla de verdad de la función NOT}
+\begin{tabular}{cc}
+\toprule
+\textbf{$I_0$} & \textbf{$Q_0$} \\
+\midrule
+0 & 1 \\
+1 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Diagramas Ladder}
+Se implementan dos enfoques utilizando el PLC IDEC Izumi Micro3:
+\begin{enumerate}
+\item \textbf{Opción 1:} Uso de un contacto normalmente cerrado (NC) en serie con una bobina de salida clásica (Fig.~\ref{fig:not_op1}).
+\item \textbf{Opción 2:} Uso de un contacto normalmente abierto (NA) acoplado a una bobina de salida negada (\texttt{OUTN}) (Fig.~\ref{fig:not_op2}).
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw[thick] (0,0.6) -- (0,-0.6);
+  \draw[thick] (7,0.6) -- (7,-0.6);
+  \draw[thick] (0,0) -- (7,0);
+  \node[nc contact] at (1.5,0) {};
+  \node[above] at (1.5,0.2) {$I_0$};
+  \node[coil] at (5.5,0) {};
+  \node[above] at (5.5,0.2) {$Q_0$};
+\end{tikzpicture}
+\caption{Opción 1: Inversión usando contacto NC.}
+\label{fig:not_op1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw[thick] (0,0.6) -- (0,-0.6);
+  \draw[thick] (7,0.6) -- (7,-0.6);
+  \draw[thick] (0,0) -- (7,0);
+  \node[no contact] at (1.5,0) {};
+  \node[above] at (1.5,0.2) {$I_0$};
+  \node[coil neg] at (5.5,0) {};
+  \node[above] at (5.5,0.2) {$Q_0$};
+\end{tikzpicture}
+\caption{Opción 2: Inversión usando bobina negada.}
+\label{fig:not_op2}
+\end{figure}
+
+\subsubsection{Descripción del Funcionamiento}
+* **Funcionamiento Opción 1:** En este diseño, el contacto NC representa una lógica inversa. Cuando la entrada física $I_0$ está desenergizada (0), el contacto en el Ladder permanece cerrado en su estado natural (conduce corriente virtual), activando $Q_0$. Si el usuario presiona el botón físico $I_0$ (1), la CPU del PLC lee un nivel alto, lo cual fuerza la apertura del contacto virtual NC en el programa, interrumpiendo el paso lúdico y apagando $Q_0$.
+* **Funcionamiento Opción 2:** En la segunda alternativa, el contacto asociado a $I_0$ es NA (conduce solo si $I_0 = 1$). Sin embargo, la bobina de salida es de tipo negada (\texttt{OUTN}). El compilador del PLC ejecuta la lógica del rung y determina el resultado de continuidad antes de la bobina. Si $I_0 = 0$, la continuidad es falsa (0), pero al llegar a la bobina negada, esta invierte el resultado del operando lógico y activa la salida física $Q_0$. Al presionar el botón físico $I_0$ (1), la continuidad virtual se cierra (1) y la bobina negada invierte este valor a lógico bajo (0), apagando $Q_0$ en la salida física del controlador.
+
+\subsection{Ejercicio 4: Compuerta NAND}
+\textbf{Consigna:} \textit{Construya al menos dos diagramas de contactos distintos que realicen la operación lógica NO Y (NAND) de dos entradas y active una salida.}
+
+\subsubsection{Expresión Booleana}
+La compuerta NAND niega la conjunción de las entradas. Utilizando teoremas algebraicos de De Morgan, se demuestra la equivalencia lógica con una suma de entradas negadas individuales:
+\begin{equation}
+Q_0 = \overline{I_0 \cdot I_1} = \bar{I}_0 + \bar{I}_1
+\end{equation}
+
+\subsubsection{Tabla de Verdad}
+La Tabla~\ref{tab:nand_truth} detalla los estados lógicos de la compuerta.
+
+\begin{table}[H]
+\centering
+\caption{Tabla de verdad de la función NAND}
+\label{tab:nand_truth}
+\begin{tabular}{ccc}
+\toprule
+\textbf{$I_0$} & \textbf{$I_1$} & \textbf{$Q_0$} \\
+\midrule
+0 & 0 & 1 \\
+0 & 1 & 1 \\
+1 & 0 & 1 \\
+1 & 1 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Diagramas Ladder}
+\begin{enumerate}
+\item \textbf{Opción 1:} Contactos NC en paralelo, aplicando de forma directa la equivalencia de De Morgan (Fig.~\ref{fig:nand_op1}).
+\item \textbf{Opción 2:} Contactos NA en serie (operación AND clásica) cuya línea de flujo lógico alimenta a una bobina de salida negada (\texttt{OUTN}) (Fig.~\ref{fig:nand_op2}).
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw[thick] (0,0.8) -- (0,-0.8);
+  \draw[thick] (7,0.8) -- (7,-0.8);
+  
+  \draw[thick] (0,0.4) -- (7,0.4);
+  \node[nc contact] at (1.5,0.4) {};
+  \node[above] at (1.5,0.6) {$I_0$};
+  
+  \draw[thick] (0.8,0.4) -- (0.8,-0.4) -- (1.0,-0.4);
+  \node[nc contact] at (1.5,-0.4) {};
+  \node[above] at (1.5,-0.2) {$I_1$};
+  \draw[thick] (2.0,-0.4) -- (2.2,-0.4) -- (2.2,0.4);
+  
+  \node[coil] at (5.5,0.4) {};
+  \node[above] at (5.5,0.6) {$Q_0$};
+\end{tikzpicture}
+\caption{Opción 1: NAND con contactos NC en paralelo.}
+\label{fig:nand_op1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw[thick] (0,0.6) -- (0,-0.6);
+  \draw[thick] (7,0.6) -- (7,-0.6);
+  \draw[thick] (0,0) -- (7,0);
+  \node[no contact] at (1.5,0) {};
+  \node[above] at (1.5,0.2) {$I_0$};
+  \node[no contact] at (3.5,0) {};
+  \node[above] at (3.5,0.2) {$I_1$};
+  \node[coil neg] at (5.5,0) {};
+  \node[above] at (5.5,0.2) {$Q_0$};
+\end{tikzpicture}
+\caption{Opción 2: NAND con contactos NA en serie y bobina negada.}
+\label{fig:nand_op2}
+\end{figure}
+
+\subsubsection{Descripción del Funcionamiento}
+* **Funcionamiento Opción 1:** Al estar conectados en paralelo, basta con que al menos una de las ramas con contacto NC esté cerrada para que el flujo lógico virtual llegue a la bobina de salida. Si $I_0 = 0$, el contacto $I_0$ NC conduce; si $I_1 = 0$, conduce el contacto $I_1$ NC. De este modo, la bobina $Q_0$ se activará en los estados lógicos $(0,0)$, $(0,1)$ y $(1,0)$. Solo cuando ambas entradas son verdaderas simultáneamente $(1,1)$, ambos contactos virtuales NC se abren al mismo tiempo, cortando todo flujo hacia $Q_0$.
+* **Funcionamiento Opción 2:** Se evalúa en serie la compuerta AND clásica con contactos NA de $I_0$ e $I_1$. La continuidad lógica del rung se vuelve verdadera únicamente cuando ambas entradas están en alto $(1,1)$. Dicho estado lógico de continuidad (1) es invertido a (0) por la bobina negada, apagando la salida física. En cualquier otro caso de entrada (donde al menos un interruptor está abierto), la continuidad lúdica en serie es evaluada como falsa (0), valor que la bobina negada invierte a alto (1), encendiendo $Q_0$.
+
+\subsection{Ejercicio 5: Compuerta NOR}
+\textbf{Consigna:} \textit{Construya al menos dos diagramas de contactos distintos que realicen la operación lógica NO O (NOR) de dos entradas y active una salida.}
+
+\subsubsection{Expresión Booleana}
+La compuerta NOR representa la inversión de la suma lógica. Por De Morgan, equivale al producto lógico de las variables negadas individualmente:
+\begin{equation}
+Q_0 = \overline{I_0 + I_1} = \bar{I}_0 \cdot \bar{I}_1
+\end{equation}
+
+\subsubsection{Tabla de Verdad}
+\begin{table}[H]
+\centering
+\caption{Tabla de verdad de la función NOR}
+\begin{tabular}{ccc}
+\toprule
+\textbf{$I_0$} & \textbf{$I_1$} & \textbf{$Q_0$} \\
+\midrule
+0 & 0 & 1 \\
+0 & 1 & 0 \\
+1 & 0 & 0 \\
+1 & 1 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Diagramas Ladder}
+\begin{enumerate}
+\item \textbf{Opción 1:} Dos contactos NC conectados en serie, representando la multiplicación lógica de entradas negadas (Fig.~\ref{fig:nor_op1}).
+\item \textbf{Opción 2:} Dos contactos NA en paralelo que derivan la disyunción OR de entrada, finalizando en una bobina negada (\texttt{OUTN}) (Fig.~\ref{fig:nor_op2}).
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw[thick] (0,0.6) -- (0,-0.6);
+  \draw[thick] (7,0.6) -- (7,-0.6);
+  \draw[thick] (0,0) -- (7,0);
+  \node[nc contact] at (1.5,0) {};
+  \node[above] at (1.5,0.2) {$I_0$};
+  \node[nc contact] at (3.5,0) {};
+  \node[above] at (3.5,0.2) {$I_1$};
+  \node[coil] at (5.5,0) {};
+  \node[above] at (5.5,0.2) {$Q_0$};
+\end{tikzpicture}
+\caption{Opción 1: NOR con contactos NC en serie.}
+\label{fig:nor_op1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw[thick] (0,0.8) -- (0,-0.8);
+  \draw[thick] (7,0.8) -- (7,-0.8);
+  
+  \draw[thick] (0,0.4) -- (7,0.4);
+  \node[no contact] at (1.5,0.4) {};
+  \node[above] at (1.5,0.6) {$I_0$};
+  
+  \draw[thick] (0.8,0.4) -- (0.8,-0.4) -- (1.0,-0.4);
+  \node[no contact] at (1.5,-0.4) {};
+  \node[above] at (1.5,-0.2) {$I_1$};
+  \draw[thick] (2.0,-0.4) -- (2.2,-0.4) -- (2.2,0.4);
+  
+  \node[coil neg] at (5.5,0.4) {};
+  \node[above] at (5.5,0.6) {$Q_0$};
+\end{tikzpicture}
+\caption{Opción 2: NOR con contactos NA en paralelo y bobina negada.}
+\label{fig:nor_op2}
+\end{figure}
+
+\subsubsection{Descripción del Funcionamiento}
+* **Funcionamiento Opción 1:** En la disposición serie de contactos NC, la corriente virtual necesita que ambos elementos permanezcan cerrados para completar el camino físico-lúdico. Si ambas entradas físicas son inactivas $(0,0)$, los contactos NC conducen y encienden $Q_0$. Sin embargo, si al menos una de las entradas físicas se energiza (pasa a 1), el contacto NC asignado se abre de inmediato en el ciclo de scan. Como consecuencia, la línea serie de alimentación lúdica se rompe en ese punto, apagando la bobina de salida $Q_0$.
+* **Funcionamiento Opción 2:** Se construye una lógica OR tradicional colocando en paralelo los contactos NA de las entradas. Si $I_0$ o $I_1$ se activan, la continuidad lúdica antes del extremo final del rung se vuelve verdadera (1). Al alcanzar la bobina negada, esta señal lógica alta se invierte, resultando en la desactivación (0) de $Q_0$. Solamente si ambas entradas permanecen desenergizadas $(0,0)$, la red paralela entrega una señal lúdica baja (0), la cual es invertida por la bobina a nivel lógico alto (1), energizando la salida del PLC.
+
+\subsection{Ejercicio 6: Compuerta XOR}
+\textbf{Consigna:} \textit{Construya al menos dos diagramas de contactos distintos que realicen la operación lógica O exclusiva (XOR) de dos entradas y active una salida.}
+
+\subsubsection{Expresión Booleana}
+La compuerta XOR evalúa la desigualdad lógica de las variables de entrada. Matemáticamente se escribe en su primera y segunda forma canónica (suma de productos y producto de sumas) como:
+\begin{align}
+Q_0 &= I_0 \oplus I_1 = I_0 \cdot \bar{I}_1 + \bar{I}_0 \cdot I_1 \\
+Q_0 &= (I_0 + I_1) \cdot (\bar{I}_0 + \bar{I}_1)
+\end{align}
+
+\subsubsection{Tabla de Verdad}
+La Tabla~\ref{tab:xor_truth} detalla la salida de la compuerta XOR.
+
+\begin{table}[H]
+\centering
+\caption{Tabla de verdad de la función XOR}
+\label{tab:xor_truth}
+\begin{tabular}{ccc}
+\toprule
+\textbf{$I_0$} & \textbf{$I_1$} & \textbf{$Q_0$} \\
+\midrule
+0 & 0 & 0 \\
+0 & 1 & 1 \\
+1 & 0 & 1 \\
+1 & 1 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Diagramas Ladder}
+\begin{enumerate}
+\item \textbf{Opción 1:} Implementación basada en la suma de productos (minitérminos). Consta de dos ramas en paralelo; la rama superior tiene $I_0$ NA y $I_1$ NC en serie, y la inferior tiene $I_0$ NC y $I_1$ NA en serie (Fig.~\ref{fig:xor_op1}).
+\item \textbf{Opción 2:} Implementación basada en el producto de sumas (maxitérminos). Se configuran dos bloques en paralelo conectados eléctricamente en serie. El primer bloque tiene $I_0$ NA y $I_1$ NA en paralelo; el segundo bloque posee $I_0$ NC y $I_1$ NC en paralelo (Fig.~\ref{fig:xor_op2}).
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw[thick] (0,0.8) -- (0,-0.8);
+  \draw[thick] (7,0.8) -- (7,-0.8);
+  
+  \draw[thick] (0,0.4) -- (7,0.4);
+  \node[no contact] at (1.5,0.4) {};
+  \node[above] at (1.5,0.6) {$I_0$};
+  \node[nc contact] at (3.5,0.4) {};
+  \node[above] at (3.5,0.6) {$I_1$};
+  
+  \draw[thick] (0.8,0.4) -- (0.8,-0.4) -- (1.0,-0.4);
+  \node[nc contact] at (1.5,-0.4) {};
+  \node[above] at (1.5,-0.2) {$I_0$};
+  \node[no contact] at (3.5,-0.4) {};
+  \node[above] at (3.5,-0.2) {$I_1$};
+  \draw[thick] (4.0,-0.4) -- (4.2,-0.4) -- (4.2,0.4);
+  
+  \node[coil] at (5.5,0.4) {};
+  \node[above] at (5.5,0.6) {$Q_0$};
+\end{tikzpicture}
+\caption{Opción 1: XOR con estructura de minitérminos.}
+\label{fig:xor_op1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw[thick] (0,1.0) -- (0,-1.0);
+  \draw[thick] (7,1.0) -- (7,-1.0);
+  
+  % Bloque 1
+  \draw[thick] (0,0.5) -- (3.0,0.5);
+  \node[no contact] at (1.0,0.5) {};
+  \node[above] at (1.0,0.7) {$I_0$};
+  
+  \draw[thick] (0.5,0.5) -- (0.5,-0.3) -- (0.7,-0.3);
+  \node[no contact] at (1.2,-0.3) {};
+  \node[above] at (1.2,-0.1) {$I_1$};
+  \draw[thick] (1.7,-0.3) -- (1.9,-0.3) -- (1.9,0.5);
+  
+  % Bloque 2
+  \draw[thick] (3.0,0.5) -- (6.5,0.5);
+  \node[nc contact] at (3.8,0.5) {};
+  \node[above] at (3.8,0.7) {$I_0$};
+  
+  \draw[thick] (3.2,0.5) -- (3.2,-0.3) -- (3.4,-0.3);
+  \node[nc contact] at (4.0,-0.3) {};
+  \node[above] at (4.0,-0.1) {$I_1$};
+  \draw[thick] (4.5,-0.3) -- (4.7,-0.3) -- (4.7,0.5);
+  
+  % Salida
+  \node[coil] at (5.8,0.5) {};
+  \node[above] at (5.8,0.7) {$Q_0$};
+  \draw[thick] (6.3,0.5) -- (7.0,0.5);
+\end{tikzpicture}
+\caption{Opción 2: XOR con estructura de maxitérminos.}
+\label{fig:xor_op2}
+\end{figure}
+
+\subsubsection{Descripción del Funcionamiento}
+* **Funcionamiento Opción 1:** Si las entradas presentan estados diferentes, por ejemplo, $(1,0)$ (con $I_0$ presionado e $I_1$ libre), la rama superior del circuito paralela cierra el circuito virtual: el contacto NA de $I_0$ se cierra y el contacto NC de $I_1$ permanece cerrado por no recibir excitación. Esto permite que el flujo de corriente llegue a $Q_0$. De forma inversa, ante el estado $(0,1)$, la rama inferior es la que proporciona conductividad a través del contacto NC de $I_0$ y el contacto NA de $I_1$. Si ambas entradas están apagadas $(0,0)$ o ambas encendidas $(1,1)$, ninguna de las dos ramas en paralelo logra cerrar, impidiendo la energización de la bobina.
+* **Funcionamiento Opción 2:** Se basa en evaluar dos condiciones restrictivas conectadas en serie. El primer bloque en paralelo requiere que al menos una entrada esté activa ($I_0 + I_1 = 1$, es decir, descarta el estado $0,0$). El segundo bloque exige que al menos una entrada permanezca inactiva ($\bar{I}_0 + \bar{I}_1 = 1$, descartando el estado $1,1$). Al cablear ambos bloques virtuales en serie, la CPU del PLC requiere que ambas condiciones se satisfagan simultáneamente. De esta manera, el flujo de corriente virtual atravesará el primer bloque y el segundo bloque si y solo si los estados de entrada son desiguales, activando eficazmente la salida $Q_0$.
+
+\subsection{Ejercicio 7: Auto-enclavamiento y Equivalencia con Flip-Flop SR}
+\textbf{Consigna:} \textit{Demuestre que el circuito de auto enclavamiento se comporta como un flip-flop Set-Reset, mediante circuitos equivalentes y en forma analítica.}
+
+\subsubsection{Demostración Analítica}
+El circuito de auto-enclavamiento, denominado también marcha-parada, representa el bucle de control secuencial básico con memoria. Asumiendo la filosofía de diseño seguro imperante en ingeniería eléctrica, el pulsador de parada físico (Reset) debe cablearse utilizando un contacto Normalmente Cerrado y colocarse de forma tal que domine el estado lógico del circuito (Reset Dominante o Prioridad al Apagado).
+
+Definiendo a la variable de entrada de arranque como $S$ (Set) y la variable de parada/limpieza como $R$ (Reset, donde $R=1$ indica la acción de detener el proceso), y a la salida auto-retenida como $Q$, la ecuación booleana de actualización secuencial de estado para el ciclo de scan subsiguiente ($Q_{t+1}$) se formula como:
+\begin{equation}
+Q_{t+1} = (S + Q_t) \cdot \bar{R}
+\label{eq:latch_analysis}
+\end{equation}
+
+Esta ecuación demuestra analíticamente que la salida $Q_{t+1}$ se activará (1) ante un pulso de encendido en $S$, y permanecerá retenida gracias al bucle de realimentación interna ($Q_t$) aunque $S$ retorne a cero. Sin embargo, la presencia de la señal de parada ($R=1$) fuerza al término multiplicador $\bar{R}$ a tomar el valor cero (0), anulando la continuidad lógica completa independientemente de los valores de $S$ y de la realimentación $Q_t$.
+
+Si evaluamos el comportamiento de prioridad dominada ante la pulsación simultánea de ambos mandos ($S=1, R=1$), obtenemos:
+\begin{equation}
+Q_{t+1} = (1 + Q_t) \cdot \bar{1} = (1) \cdot 0 = 0
+\end{equation}
+El resultado es nulo, demostrando que ante condiciones lógicas conflictivas, el automatismo se inclina hacia la seguridad operativa (parada del motor), tal como se especifica en los estándares industriales para la protección de operarios y maquinarias.
+
+\subsubsection{Tabla de Transición de Estados}
+La Tabla~\ref{tab:transition_sr_detail} muestra la evolución secuencial del circuito.
+
+\begin{table}[H]
+\centering
+\caption{Tabla de transiciones del enclavamiento}
+\label{tab:transition_sr_detail}
+\begin{tabular}{cccc}
+\toprule
+\textbf{$S$} & \textbf{$R$} & \textbf{$Q_t$} & \textbf{$Q_{t+1}$} \\
+\midrule
+0 & 0 & 0 & 0 \\
+0 & 0 & 1 & 1 \\
+0 & 1 & X & 0 \\
+1 & 0 & X & 1 \\
+1 & 1 & X & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Circuitos Equivalentes}
+La Fig.~\ref{fig:latch_ladder} muestra el esquema en diagrama Ladder. La Fig.~\ref{fig:sr_gates} esquematiza la composición del circuito lógico utilizando compuertas combinacionales clásicas (OR, inversora y AND), lo que evidencia la equivalencia estructural con el biestable SR industrial.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw[thick] (0,0.8) -- (0,-0.8);
+  \draw[thick] (7,0.8) -- (7,-0.8);
+  
+  \draw[thick] (0,0.4) -- (7,0.4);
+  \node[no contact] at (1.5,0.4) {};
+  \node[above] at (1.5,0.6) {$S$};
+  
+  \draw[thick] (0.8,0.4) -- (0.8,-0.4) -- (1.0,-0.4);
+  \node[no contact] at (1.5,-0.4) {};
+  \node[above] at (1.5,-0.2) {$Q$};
+  \draw[thick] (2.0,-0.4) -- (2.2,-0.4) -- (2.2,0.4);
+  
+  \node[nc contact] at (3.8,0.4) {};
+  \node[above] at (3.8,0.6) {$R$};
+  
+  \node[coil] at (5.8,0.4) {};
+  \node[above] at (5.8,0.7) {$Q$};
+\end{tikzpicture}
+\caption{Enclavamiento con prioridad al Reset en Ladder.}
+\label{fig:latch_ladder}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  % Compuerta OR
+  \draw[thick] (1.5,0.3) -- (1.5,-0.3) to[bend right=20] (2.2,0) to[bend right=20] (1.5,0.3);
+  \draw[thick] (1.2,0.3) -- (1.5,0.3);
+  \draw[thick] (1.2,-0.3) -- (1.5,-0.3);
+  \node[left] at (1.2,0.3) {$S$};
+  \node[left] at (1.2,-0.3) {$Q_t$};
+  
+  % Salida OR a entrada AND
+  \draw[thick] (2.13,0) -- (3.0,0.2);
+  
+  % Entrada R con inversor
+  \draw[thick] (2.5,-0.2) -- (2.8,-0.2);
+  \draw[thick] (2.8,-0.3) -- (2.8,-0.1) -- (3.0,-0.2) -- cycle;
+  \draw[thick] (3.05,-0.2) circle (0.05);
+  \node[left] at (2.5,-0.2) {$R$};
+  \draw[thick] (3.1,-0.2) -- (3.3,-0.2);
+  
+  % Compuerta AND
+  \draw[thick] (3.3,0.3) -- (3.3,-0.3) -- (3.8,-0.3) arc(-90:90:0.3) -- cycle;
+  \draw[thick] (4.1,0) -- (4.6,0);
+  \node[right] at (4.6,0) {$Q_{t+1}$};
+  \node at (1.8,0) {\scriptsize OR};
+  \node at (3.6,0) {\scriptsize AND};
+\end{tikzpicture}
+\caption{Circuito lógico equivalente de Flip-Flop SR.}
+\label{fig:sr_gates}
+\end{figure}
+
+\subsubsection{Descripción del Funcionamiento}
+Al arrancar el PLC, el estado inicial en memoria de la salida física $Q$ es cero (0). Si un operario acciona de manera momentánea el pulsador físico de Set ($S=1$), la CPU del PLC registra esta señal alta en su etapa de lectura de entradas. Al procesar el Ladder de arriba hacia abajo, el contacto NA de $S$ se evalúa como cerrado, proveyendo continuidad virtual al nodo intermedio. Como el contacto NC de Reset ($R$) se encuentra cerrado (ya que el botón de parada no está presionado, $R=0$), la corriente lógica llega a la bobina, forzando a la dirección de memoria $Q$ a tomar el valor 1. En los ciclos de escaneo posteriores, aunque el operario suelte el pulsador de arranque ($S=0$), el contacto NA de realimentación $Q$ permanece cerrado puesto que la bobina $Q$ conserva su estado alto (1) de memoria. Esto crea un lazo que mantiene energizada la bobina. Cuando se pulsa el botón de parada ($R=1$), el contacto virtual NC de $R$ se abre en el plano de memoria del PLC, cortando el flujo lógico hacia la bobina y desactivando $Q$. Una vez desactivada la bobina, el contacto de realimentación $Q$ se abre, garantizando que el motor permanezca detenido aun cuando se libere el pulsador de parada.
+
+\subsection{Ejercicio 8: Flip-Flop Toggle}
+\textbf{Consigna:} \textit{Construya un diagrama de contactos que realice la operación de un flip-flop Toggle.}
+
+\subsubsection{Desarrollo Analítico}
+El Flip-Flop tipo Toggle (conmutador biestable) conmutará el estado de su salida física ante cada transición de flanco de la entrada. Su ecuación característica responde a la función lógica XOR:
+\begin{equation}
+Q_{t+1} = T \oplus Q_t = T \cdot \bar{Q}_t + \bar{T} \cdot Q_t
+\end{equation}
+
+El principal problema técnico al trasladar este comportamiento a la lógica de un PLC es la velocidad del ciclo de scan (barrido del programa), el cual oscila usualmente entre 1 y 20 milisegundos. Cuando un operador presiona un pulsador manual físico en la entrada $I_0$, este permanece cerrado típicamente por un intervalo de entre 100 y 300 milisegundos. Durante este lapso temporal corto, el PLC ejecuta cientos de ciclos de scan completos. Si la señal $I_0$ se conectara directamente al lazo XOR de salida, el estado de $Q$ conmutaría velozmente en cada scan de forma descontrolada (oscilación astable), dejando la salida en un estado indeterminado y aleatorio una vez que el pulsador físico vuelva a su posición de reposo.
+
+Para solucionar esta carrera crítica de scan, se implementa una detección de flanco de subida mediante la instrucción \texttt{SOTU} (Single Output Up) de IDEC Izumi. Esta instrucción analiza el estado actual de la entrada física en comparación con el ciclo de scan previo; si detecta una transición de cero a uno ($0 \rightarrow 1$), activa su bobina de salida asociada ($M_0$) durante un único y exclusivo ciclo de scan, retornándola a cero en la iteración posterior del procesador.
+
+Dado que la conmutación utiliza lógica secuencial básica (SET/RESET), existe el riesgo de que al ejecutar la instrucción de SET y cambiar el estado de la salida a uno, las líneas inferiores del programa en el mismo ciclo evalúen este nuevo estado como activo y apliquen inmediatamente la instrucción de RESET, anulando la conmutación en el mismo scan. Para evitar esto, se utiliza una marca interna auxiliar $M_1$ que realiza una "fotografía" o copia del estado anterior de la salida $Q_0$ antes de evaluar las líneas de cambio.
+
+\subsubsection{Tabla de Transición de Estados}
+\begin{table}[H]
+\centering
+\caption{Transiciones del Flip-Flop T}
+\begin{tabular}{ccc}
+\toprule
+\textbf{$T$ (Flanco)} & \textbf{$Q_t$} & \textbf{$Q_{t+1}$} \\
+\midrule
+0 & 0 & 0 \\
+0 & 1 & 1 \\
+$\uparrow$ (\texttt{SOTU}) & 0 & 1 \\
+$\uparrow$ (\texttt{SOTU}) & 1 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Diagrama Ladder}
+La Fig.~\ref{fig:toggle} muestra el diagrama Ladder. La primera hilera genera el pulso por flanco ($M_0$). La segunda hilera copia el estado previo de la salida física a la marca auxiliar ($M_1$). Las hileras 3 y 4 ejecutan las transiciones cruzadas condicionadas a la marca auxiliar.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.9]
+  \draw[thick] (0,1.8) -- (0,-2.2);
+  \draw[thick] (7,1.8) -- (7,-2.2);
+  
+  % Hilera 1: Flanco
+  \draw[thick] (0,1.2) -- (7,1.2);
+  \node[no contact] at (1.5,1.2) {};
+  \node[above] at (1.5,1.4) {$I_0$};
+  \node[block] at (3.5,1.2) {SOTU};
+  \node[coil] at (5.8,1.2) {};
+  \node[above] at (5.8,1.4) {$M_0$};
+  
+  % Hilera 2: Copia de estado
+  \draw[thick] (0,0.4) -- (7,0.4);
+  \node[no contact] at (1.5,0.4) {};
+  \node[above] at (1.5,0.6) {$Q_0$};
+  \node[coil] at (5.8,0.4) {};
+  \node[above] at (5.8,0.6) {$M_1$};
+  
+  % Hilera 3: Set
+  \draw[thick] (0,-0.4) -- (7,-0.4);
+  \node[no contact] at (1.5,-0.4) {};
+  \node[above] at (1.5,-0.2) {$M_0$};
+  \node[nc contact] at (3.5,-0.4) {};
+  \node[above] at (3.5,-0.2) {$M_1$};
+  \node[coil set] at (5.8,-0.4) {};
+  \node[above] at (5.8,-0.2) {$Q_0$};
+  
+  % Hilera 4: Reset
+  \draw[thick] (0,-1.4) -- (7,-1.4);
+  \node[no contact] at (1.5,-1.4) {};
+  \node[above] at (1.5,-1.2) {$M_0$};
+  \node[no contact] at (3.5,-1.4) {};
+  \node[above] at (3.5,-1.2) {$M_1$};
+  \node[coil reset] at (5.8,-1.4) {};
+  \node[above] at (5.8,-1.2) {$Q_0$};
+\end{tikzpicture}
+\caption{Diagrama Ladder de Flip-Flop Toggle.}
+\label{fig:toggle}
+\end{figure}
+
+\subsubsection{Descripción del Funcionamiento}
+La secuencia temporal se detalla a continuación para comprender el flujo de variables en el scan:
+\begin{enumerate}
+\item **Estado Inicial:** $Q_0 = 0$, $M_0 = 0$ y $M_1 = 0$.
+\item **Pulsación física de la entrada:** Al presionar el botón $I_0$ ($I_0 = 1$), la instrucción \texttt{SOTU} evalúa la transición y setea a uno la marca $M_0$ durante ese único ciclo.
+\item **Copia de estado previo:** En este mismo ciclo, la CPU evalúa la hilera 2. Como $Q_0$ aún vale cero, la marca auxiliar $M_1$ se evalúa y se escribe como cero ($M_1 = 0$).
+\item **Transición cruzada de SET:** In the hilera 3, la condición requiere $M_0 = 1$ y $M_1$ NC (es decir, $M_1 = 0$). Dado que ambas premisas son verdaderas, se activa la bobina lúdica \texttt{SET} de la salida $Q_0$, actualizando la dirección de memoria a uno ($Q_0 = 1$).
+\item **Evitación de RESET inmediato:** Al procesar la hilera 4 en este mismo scan, la lógica requiere $M_0 = 1$ y $M_1$ NA (es decir, $M_1 = 1$). Dado que $M_1$ aún vale cero, la rama no tiene continuidad lógica y se salta la instrucción de \texttt{RESET}, preservando el valor alto de $Q_0$.
+\item **Siguientes ciclos de scan (Botón presionado):** En la iteración posterior, como la entrada física $I_0$ sigue en alto pero ya no hay transición de subida, la instrucción \texttt{SOTU} desactiva la marca $M_0$ ($M_0 = 0$). En consecuencia, las hileras 3 y 4 pierden continuidad y $Q_0$ permanece retenido en alto de forma estable ($Q_0 = 1$).
+\item **Siguiente conmutación:** Al soltar el pulsador $I_0$ y presionarlo nuevamente, se genera otro flanco de subida que activa a $M_0$ ($M_0 = 1$) durante un ciclo. Al inicio de este scan, la hilera 2 copia el estado de $Q_0$ (que ahora es 1) a la marca $M_1$ ($M_1 = 1$). Al llegar a la hilera 3, la rama de SET falla porque exige $M_1 = 0$ (contacto NC). Sin embargo, al evaluar la hilera 4, se satisface la condición ($M_0=1$ y $M_1=1$), activándose la bobina lúdica \texttt{RESET} sobre la salida física $Q_0$, apagando con éxito la carga y conmutando el estado del sistema.
+\end{enumerate}
+
+\subsection{Ejercicio 9: Control de Nivel de un Tanque}
+\textbf{Consigna:} \textit{Control de nivel de un tanque. Cuando se activa el sensor I0, se enciende la bomba Q0 hasta que se cierre el sensor I1. En este momento se apagará la bomba Q0. (Ciclo de histéresis). En la Bomba tenemos un sensor de presencia de líquido para evitar que la misma se active si no hay suministro de agua, lo cual la dañaría mecánicamente; este sensor entrega una señal correspondiente a un estado lógico uno cuando la bomba está en condiciones de operar. Si durante el funcionamiento de la bomba deja de haber agua en la tubería la misma se debe detener hasta que retorne el agua.}
+
+\subsubsection{Asignación de Variables}
+La Tabla~\ref{tab:tanque_vars} establece la correspondencia lúdica de las entradas y salidas físicas del PLC. Se utiliza una tabla de ancho total ajustado a la columna para evitar desbordes en la diagramación.
+
+\begin{table}[H]
+\centering
+\caption{Mapeo de variables - Control de Tanque}
+\label{tab:tanque_vars}
+\begin{tabularx}{\linewidth}{l c X}
+\toprule
+\textbf{Variable} & \textbf{ID Dirección} & \textbf{Descripción lógica} \\
+\midrule
+Sensor Bajo & $I_0$ & NA (1 = Por debajo del sensor) \\
+Sensor Alto & $I_1$ & NA (1 = Sobre el sensor) \\
+Seguridad Caudal & $I_2$ & NA (1 = Caudal OK, 0 = Falla de agua) \\
+Ciclo Llenado & $M_0$ & Relé interno de retención de demanda \\
+Bomba & $Q_0$ & Salida al contactor de la bomba física \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Descripción del Funcionamiento y Ecuaciones}
+El problema requiere resolver dos necesidades de ingeniería: un ciclo de histéresis convencional de arranque/parada y un interbloqueo de seguridad por fallo de caudal con reanudación automática.
+
+Para implementar este comportamiento de forma de diseño seguro, se desacopla la lógica de control del accionamiento físico. La lógica del programa se divide en dos bloques funcionales diferenciados:
+\begin{enumerate}
+\item **Lógica de demanda (Memoria del ciclo):** La marca interna auxiliar $M_0$ gestiona exclusivamente el ciclo de histéresis del tanque. Se activa cuando el agua desciende por debajo del nivel mínimo ($I_0 = 1$), auto-enclavándose. La retención se rompe únicamente cuando el nivel de agua alcanza el sensor de nivel alto ($I_1 = 1$), abriendo su contacto virtual NC en el rung de control:
+\begin{equation}
+M_0 = (I_0 + M_0) \cdot \bar{I}_1
+\end{equation}
+Note que el sensor de caudal $I_2$ no interviene en este rung de memoria del ciclo. Esto es crítico: si hay un fallo de suministro de agua en la red, la memoria de que el tanque necesita ser llenado ($M_0$) no se borra.
+\item **Lógica de accionamiento (Seguridad física):** La bobina de salida real de la bomba $Q_0$ se condiciona en serie a la demanda de ciclo ($M_0 = 1$) y a la presencia real de líquido en la tubería confirmada por el sensor de seguridad ($I_2 = 1$):
+\begin{equation}
+Q_0 = M_0 \cdot I_2
+\end{equation}
+Si el caudal se interrumpe durante el llenado ($I_2 = 0$), el motor de la bomba $Q_0$ se apaga inmediatamente para evitar el daño mecánico por cavitación o sobrecalentamiento. Sin embargo, dado que $M_0$ permanece activo, en cuanto se restablece la presencia de agua ($I_2 = 1$), el camino de conductividad en la hilera 2 se cierra y la bomba retoma automáticamente su tarea de llenado hasta completar el tanque.
+\end{enumerate}
+
+\subsubsection{Diagrama Ladder}
+La Fig.~\ref{fig:tanque_ladder} esquematiza las dos rungs requeridos.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw[thick] (0,0.8) -- (0,-1.6);
+  \draw[thick] (7,0.8) -- (7,-1.6);
+  
+  % Hilera 1
+  \draw[thick] (0,0.4) -- (7,0.4);
+  \node[no contact] at (1.5,0.4) {};
+  \node[above] at (1.5,0.6) {$I_0$};
+  
+  \draw[thick] (0.8,0.4) -- (0.8,-0.4) -- (1.0,-0.4);
+  \node[no contact] at (1.5,-0.4) {};
+  \node[above] at (1.5,-0.2) {$M_0$};
+  \draw[thick] (2.0,-0.4) -- (2.2,-0.4) -- (2.2,0.4);
+  
+  \node[nc contact] at (3.8,0.4) {};
+  \node[above] at (3.8,0.6) {$I_1$};
+  
+  \node[coil] at (5.8,0.4) {};
+  \node[above] at (5.8,0.6) {$M_0$};
+  
+  % Hilera 2
+  \draw[thick] (0,-1.1) -- (7,-1.1);
+  \node[no contact] at (1.5,-1.1) {};
+  \node[above] at (1.5,-0.9) {$M_0$};
+  \node[no contact] at (3.8,-1.1) {};
+  \node[above] at (3.8,-0.9) {$I_2$};
+  \node[coil] at (5.8,-1.1) {};
+  \node[above] at (5.8,-0.9) {$Q_0$};
+\end{tikzpicture}
+\caption{Diagrama de contactos del control de tanque.}
+\label{fig:tanque_ladder}
+\end{figure}
+
+\subsection{Ejercicio 10: Montacargas de Dos Posiciones}
+\textbf{Consigna:} \textit{Montacargas de dos posiciones. Los sensores Sa y Sb indican la posición del montacargas, los pulsadores Pa y Pb activarán un motor a través de las salidas Q0 y Q1.}
+
+\subsubsection{Asignación de Variables}
+La Tabla~\ref{tab:montacargas_vars} detalla la configuración de E/S del sistema.
+
+\begin{table}[H]
+\centering
+\caption{E/S - Control de Montacargas}
+\label{tab:montacargas_vars}
+\begin{tabularx}{\linewidth}{l c X}
+\toprule
+\textbf{Elemento} & \textbf{Dirección PLC} & \textbf{Descripción lógica} \\
+\midrule
+Sensor Sa & $I_0$ & Límite inferior (Planta Baja, NA) \\
+Sensor Sb & $I_1$ & Límite superior (Planta Alta, NA) \\
+Pulsador Pa & $I_2$ & Orden de bajada (NA, momentáneo) \\
+Pulsador Pb & $I_3$ & Orden de subida (NA, momentáneo) \\
+Motor Q0 & $Q_0$ & Contactor de motor - Sentido subir \\
+Motor Q1 & $Q_1$ & Contactor de motor - Sentido bajar \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Descripción del Funcionamiento y Ecuaciones}
+El control de la dirección de giro del motor del montacargas requiere que las salidas de potencia actúen bajo condiciones estrictas de autoretención, de detención automática y de interbloqueo eléctrico.
+
+Las ecuaciones de control que rigen el comportamiento de las bobinas de potencia de subida ($Q_0$) y bajada ($Q_1$) se formulan de la siguiente manera:
+\begin{enumerate}
+\item **Giro Subir ($Q_0$):** Se activa al presionar el pulsador de subida $P_b$ ($I_3$), enclavándose con su propio contacto NA $Q_0$. El movimiento se interrumpe de forma segura si la cabina alcanza el final de carrera superior $S_b$ ($I_1 = 1$, abriendo el contacto NC en el rung) o si por un fallo lógico de software la bobina contraria de descenso se encuentra activa ($Q_1 = 1$, abriendo el correspondiente contacto NC):
+\begin{equation}
+Q_0 = (I_3 + Q_0) \cdot \bar{I}_1 \cdot \bar{Q}_1
+\end{equation}
+\item **Giro Bajar ($Q_1$):** Funciona bajo la misma lógica simétrica. Se activa al pulsar $P_a$ ($I_2$), se auto-retiene mediante $Q_1$, y la marcha finaliza al presionar el sensor de final de carrera inferior $S_a$ ($I_0 = 1$, abriendo el contacto NC) o si se activa el giro de subida ($Q_0 = 1$, abriendo el contacto NC):
+\begin{equation}
+Q_1 = (I_2 + Q_1) \cdot \bar{I}_0 \cdot \bar{Q}_0
+\end{equation}
+\end{enumerate}
+
+Este diseño asegura que si el montacargas se halla transitando en sentido ascendente, presionar accidentalmente el pulsador de bajada ($I_2$) no afectará el recorrido, ya que el contacto de seguridad cruzado NC de $Q_0$ se mantendrá abierto, bloqueando la alimentación a la bobina $Q_1$ hasta que finalice la subida y se abra la bobina $Q_0$.
+
+\subsubsection{Diagrama Ladder}
+La Fig.~\ref{fig:montacargas_ladder} muestra el esquema de enclavamientos del montacargas.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw[thick] (0,0.8) -- (0,-2.2);
+  \draw[thick] (7,0.8) -- (7,-2.2);
+  
+  % Hilera 1: Subida
+  \draw[thick] (0,0.4) -- (7,0.4);
+  \node[no contact] at (1.5,0.4) {};
+  \node[above] at (1.5,0.6) {$I_3$};
+  
+  \draw[thick] (0.8,0.4) -- (0.8,-0.4) -- (1.0,-0.4);
+  \node[no contact] at (1.5,-0.4) {};
+  \node[above] at (1.5,-0.2) {$Q_0$};
+  \draw[thick] (2.0,-0.4) -- (2.2,-0.4) -- (2.2,0.4);
+  
+  \node[nc contact] at (3.5,0.4) {};
+  \node[above] at (3.5,0.6) {$I_1$};
+  \node[nc contact] at (4.8,0.4) {};
+  \node[above] at (4.8,0.6) {$Q_1$};
+  \node[coil] at (6.0,0.4) {};
+  \node[above] at (6.0,0.6) {$Q_0$};
+  
+  % Hilera 2: Bajada
+  \draw[thick] (0,-1.4) -- (7,-1.4);
+  \node[no contact] at (1.5,-1.4) {};
+  \node[above] at (1.5,-1.2) {$I_2$};
+  
+  \draw[thick] (0.8,-1.4) -- (0.8,-2.2) -- (1.0,-2.2);
+  \node[no contact] at (1.5,-2.2) {};
+  \node[above] at (1.5,-2.0) {$Q_1$};
+  \draw[thick] (2.0,-2.2) -- (2.2,-2.2) -- (2.2,-1.4);
+  
+  \node[nc contact] at (3.5,-1.4) {};
+  \node[above] at (3.5,-1.2) {$I_0$};
+  \node[nc contact] at (4.8,-1.4) {};
+  \node[above] at (4.8,-1.2) {$Q_0$};
+  \node[coil] at (6.0,-1.4) {};
+  \node[above] at (6.0,-1.2) {$Q_1$};
+\end{tikzpicture}
+\caption{Diagrama de contactos del montacargas.}
+\label{fig:montacargas_ladder}
+\end{figure}
+
+\subsection{Ejercicio 11: Temporización a la Desconexión con Retención}
+\textbf{Consigna:} \textit{Diseñe un diagrama lógico ladder que encienda la salida Q0 inmediatamente después de energizar la entrada I0 y luego se apague después de 10 segundos. Asuma que la entrada I0 es momentánea.}
+
+\subsubsection{Asignación de Variables}
+La Tabla~\ref{tab:ej11_vars} establece las variables del sistema.
+
+\begin{table}[H]
+\centering
+\caption{E/S - Ejercicio 11}
+\label{tab:ej11_vars}
+\begin{tabularx}{\linewidth}{l c X}
+\toprule
+\textbf{Elemento} & \textbf{Dirección} & \textbf{Detalles} \\
+\midrule
+Pulsador Disparo & $I_0$ & NA, momentáneo \\
+Temporizador & $T_0$ & TIM0 (base 100ms, preset = 100 para 10s) \\
+Salida física & $Q_0$ & Carga a encender/controlar \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Descripción del Funcionamiento}
+La consigna exige activar de inmediato la salida ante un pulso de entrada momentáneo y mantenerla encendida por un periodo de 10 segundos. Esto se resuelve empleando instrucciones de enclavamiento SET y RESET:
+\begin{enumerate}
+\item **Disparo de Ciclo:** Al presionar momentáneamente $I_0$, la CPU ejecuta la instrucción \texttt{SET} en la salida física $Q_0$. Esta salida se enclava lógicamente a uno (1) en la memoria interna del controlador.
+\item **Habilitación de Temporizador:** En la hilera de programa inferior, un contacto virtual NA asociado a $Q_0$ se cierra debido al cambio de estado anterior. Esto energiza y habilita la instrucción del temporizador $T_0$.
+\item **Ejecución del Conteo:** El temporizador \texttt{TIM0} del PLC Micro3 utiliza una base de tiempo por defecto de 100ms. Por ende, para programar un retardo de 10 segundos, se configura un valor de comparación prefijado (preset) de 100 unidades ($100 \times 100\text{ms} = 10\text{s}$). Mientras $Q_0$ permanezca en alto, el temporizador acumula tiempo en sus registros.
+\item **Reset Automático:** Al cumplirse el tiempo de 10 segundos, el acumulador iguala al preset y el bit de estado del temporizador $T_0$ pasa a alto (1). En la tercera hilera, el contacto virtual NA de $T_0$ se cierra, conduciendo corriente virtual para ejecutar la instrucción \texttt{RESET} sobre la salida física $Q_0$.
+\item **Limpieza del Sistema:** Al pasar $Q_0$ a cero, su contacto NA en la segunda hilera se abre instantáneamente. Esto retira la habilitación del temporizador \texttt{TIM0}, el cual resetea su registro de tiempo a cero de forma automática y apaga su bit de estado ($T_0 = 0$), dejando la red en reposo para un nuevo disparo.
+\end{enumerate}
+
+\subsubsection{Diagrama Ladder}
+La Fig.~\ref{fig:off_delay} muestra la implementación en Ladder.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw[thick] (0,1.8) -- (0,-1.2);
+  \draw[thick] (7,1.8) -- (7,-1.2);
+  
+  % Hilera 1: Set de salida
+  \draw[thick] (0,1.2) -- (7,1.2);
+  \node[no contact] at (1.5,1.2) {};
+  \node[above] at (1.5,1.4) {$I_0$};
+  \node[coil set] at (5.5,1.2) {};
+  \node[above] at (5.5,1.4) {$Q_0$};
+  
+  % Hilera 2: Activación de Timer
+  \draw[thick] (0,0.2) -- (7,0.2);
+  \node[no contact] at (1.5,0.2) {};
+  \node[above] at (1.5,0.4) {$Q_0$};
+  \node[block] at (4.5,0.2) {TIM0\\100};
+  
+  % Hilera 3: Reset de salida
+  \draw[thick] (0,-0.8) -- (7,-0.8);
+  \node[no contact] at (1.5,-0.8) {};
+  \node[above] at (1.5,-0.6) {$T_0$};
+  \node[coil reset] at (5.5,-0.8) {};
+  \node[above] at (5.5,-0.6) {$Q_0$};
+\end{tikzpicture}
+\caption{Ladder de temporización a la desconexión.}
+\label{fig:off_delay}
+\end{figure}
+
+\subsection{Ejercicio 12: Temporización Doble (Arranque y Parada Demorados)}
+\textbf{Consigna:} \textit{Diseñe un diagrama lógico ladder que encienda la salida Q0 10 segundos después de energizar la entrada I0 y luego se apague 5 segundos después de que la entrada I1 sea activada. Asuma que las entradas son momentáneas.}
+
+\subsubsection{Asignación de Variables}
+La Tabla~\ref{tab:timer_doble_vars} presenta los operandos lúdicos asignados.
+
+\begin{table}[H]
+\centering
+\caption{E/S - Temporización Doble}
+\label{tab:timer_doble_vars}
+\begin{tabularx}{\linewidth}{l c X}
+\toprule
+\textbf{Elemento} & \textbf{Dirección} & \textbf{Función} \\
+\midrule
+Pulsador Inicio & $I_0$ & NA, momentáneo \\
+Pulsador Parada & $I_1$ & NA, momentáneo \\
+Memoria Inicio & $M_0$ & Retiene orden de encendido \\
+Memoria Parada & $M_1$ & Retiene orden de apagado \\
+Timer ON (10s) & $T_0$ & TIM0 (Preset = 100 en base 100ms) \\
+Timer OFF (5s) & $T_1$ & TIM1 (Preset = 50 en base 100ms) \\
+Salida física & $Q_0$ & Carga a controlar (Lámpara/Motor) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Descripción del Funcionamiento}
+La conmutación temporizada con retardos tanto al encendido (ON-delay) como al apagado (OFF-delay) gobernada por pulsadores momentáneos requiere marcas auxiliares de memoria para registrar los comandos del operador:
+\begin{enumerate}
+\item **Registro de Arranque:** Al presionar $I_0$, se ejecuta un \texttt{SET} en la marca lúdica de arranque $M_0$. La retención por software de $M_0$ inicia de inmediato la cuenta del temporizador de conexión $T_0$ (preset = 100 $\rightarrow$ 10s).
+\item **Activación de Carga:** Transcurrida la cuenta de 10 segundos, el contacto NA de $T_0$ se cierra en la tercera hilera, ejecutando un \texttt{SET} sobre la salida física de potencia $Q_0$. El sistema se encuentra ahora en estado de marcha estable.
+\item **Registro de Parada:** Para detener el sistema, el operario presiona momentáneamente el botón $I_1$. Físicamente esto cierra el contacto de entrada $I_1$. La lógica evalúa este pulso en serie con un contacto de supervisión NA de la salida $Q_0$ (lo que asegura que la señal de parada sea procesada únicamente si el sistema está efectivamente encendido). Al cumplirse esto, se ejecuta el \texttt{SET} de la segunda marca de memoria $M_1$.
+\item **Conteo de Apagado:** Al activarse $M_1$, su contacto NA habilita al temporizador de parada $T_1$ (preset = 50 en base 100ms $\rightarrow$ 5s).
+\item **Desactivación Completa:** Cumplidos los 5 segundos de espera, el bit de estado $T_1$ pasa a alto. En el último rung del programa, el contacto NA de $T_1$ se cierra y comanda una instrucción de RESET general en paralelo sobre la salida física $Q_0$ y sobre ambos relés de memoria internos $M_0$ y $M_1$. El sistema completo retorna a sus valores iniciales nulos.
+\end{enumerate}
+
+\subsubsection{Diagrama Ladder}
+La Fig.~\ref{fig:double_timer} muestra el esquema lúdico de doble temporización.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.85]
+  \draw[thick] (0,2.6) -- (0,-3.4);
+  \draw[thick] (7,2.6) -- (7,-3.4);
+  
+  % Rung 1: M0 SET
+  \draw[thick] (0,2.1) -- (7,2.1);
+  \node[no contact] at (1.5,2.1) {};
+  \node[above] at (1.5,2.3) {$I_0$};
+  \node[coil set] at (5.5,2.1) {};
+  \node[above] at (5.5,2.3) {$M_0$};
+  
+  % Rung 2: TIM0
+  \draw[thick] (0,1.3) -- (7,1.3);
+  \node[no contact] at (1.5,1.3) {};
+  \node[above] at (1.5,1.5) {$M_0$};
+  \node[block] at (4.5,1.3) {TIM0\\100};
+  
+  % Rung 3: Q0 SET
+  \draw[thick] (0,0.5) -- (7,0.5);
+  \node[no contact] at (1.5,0.5) {};
+  \node[above] at (1.5,0.7) {$T_0$};
+  \node[coil set] at (5.5,0.5) {};
+  \node[above] at (5.5,0.7) {$Q_0$};
+  
+  % Rung 4: M1 SET
+  \draw[thick] (0,-0.3) -- (7,-0.3);
+  \node[no contact] at (1.5,-0.3) {};
+  \node[above] at (1.5,-0.1) {$I_1$};
+  \node[no contact] at (3.2,-0.3) {};
+  \node[above] at (3.2,-0.1) {$Q_0$};
+  \node[coil set] at (5.5,-0.3) {};
+  \node[above] at (5.5,-0.1) {$M_1$};
+  
+  % Rung 5: TIM1
+  \draw[thick] (0,-1.1) -- (7,-1.1);
+  \node[no contact] at (1.5,-1.1) {};
+  \node[above] at (1.5,-0.9) {$M_1$};
+  \node[block] at (4.5,-1.1) {TIM1\\50};
+  
+  % Rung 6: Resets generales
+  \draw[thick] (0,-2.1) -- (7,-2.1);
+  \node[no contact] at (1.5,-2.1) {};
+  \node[above] at (1.5,-1.9) {$T_1$};
+  
+  \draw[thick] (3.0,-2.1) -- (3.0,-2.9) -- (3.2,-2.9);
+  \draw[thick] (3.0,-2.9) -- (3.0,-3.4) -- (3.2,-3.4);
+  
+  \node[coil reset] at (5.5,-2.1) {};
+  \node[above] at (5.5,-1.9) {$Q_0$};
+  \node[coil reset] at (5.5,-2.9) {};
+  \node[above] at (5.5,-2.7) {$M_0$};
+  \node[coil reset] at (5.5,-3.4) {};
+  \node[above] at (5.5,-3.2) {$M_1$};
+  
+  \draw[thick] (6.0,-2.9) -- (6.2,-2.9) -- (6.2,-2.1);
+  \draw[thick] (6.0,-3.4) -- (6.4,-3.4) -- (6.4,-2.1);
+\end{tikzpicture}
+\caption{Diagrama Ladder de doble temporización mediante Set/Reset.}
+\label{fig:double_timer}
+\end{figure}
+
+\subsection{Ejercicio 13: Temporizador Cíclico (Oscilador de Pulso)}
+\textbf{Consigna:} \textit{Diseñe un temporizador que automáticamente pulse una vez cada 4 segundos. Use la entrada I0 para arrancar el temporizador. Asuma que la entrada I0 permanecerá encendida.}
+
+\subsubsection{Descripción del Funcionamiento}
+Este ejercicio requiere generar una base de tiempos intermitente cíclica (generador de pulsos o reloj). Esto se resuelve empleando la técnica de realimentación lúdica negativa ("auto-reset" por software). El temporizador $T_0$ se cablea virtualmente con dos condiciones en serie: un interruptor general habilitador ($I_0$) y un contacto normalmente cerrado (NC) comandado por el propio temporizador ($T_0$).
+
+El comportamiento secuencial detallado en el scan del PLC es el siguiente:
+\begin{enumerate}
+\item **Inicio:** El interruptor físico $I_0$ se cierra ($I_0 = 1$). Dado que la cuenta del temporizador se encuentra en cero, el contacto virtual NC de $T_0$ conduce corriente virtual, habilitando el bloque \texttt{TIM0} (preset programado a 40 para un retardo de 4.0 segundos).
+\item **Acumulación de tiempo:** Durante sucesivos ciclos de scan, el temporizador acumula tiempo. Mientras la cuenta no alcance los 4 segundos, el bit de estado $T_0$ es falso, por lo que el contacto NC de $T_0$ permanece cerrado y el temporizador continúa contando de forma continua.
+\item **Conclusión de cuenta (Flanco de Reset):** En el ciclo de scan donde el acumulador iguala al preset de 40, el bit de estado del temporizador $T_0$ se vuelve verdadero (1).
+\item **Reset por software:** Al evaluarse el rung en este mismo ciclo de scan de arriba hacia abajo, el contacto NC de $T_0$ detecta que su variable es verdadera (1) y, por definición, se abre físicamente en memoria. Al abrirse, interrumpe el flujo lógico virtual hacia la bobina habilitadora de \texttt{TIM0}.
+\item **Reinicio inmediato:** Al perder la señal de habilitación, el temporizador interna del PLC limpia instantáneamente sus acumuladores de tiempo regresando el valor a cero y forzando a su bit de estado a retornar a falso ($T_0 = 0$).
+\item **Inicio de nueva cuenta:** En el scan siguiente, al evaluarse nuevamente el rung, como $I_0$ sigue cerrado ($I_0 = 1$) y el bit del temporizador ha regresado a bajo ($T_0 = 0$), el contacto NC virtual de $T_0$ se encuentra cerrado otra vez. El temporizador reinicia su conteo desde cero, repitiendo el proceso cíclico indefinidamente.
+\end{enumerate}
+
+Este lazo genera un pulso de conmutación en el bit $T_0$ que permanece activo durante exactamente un ciclo de scan (el tiempo necesario para que el PLC ejecute el reset y lo vuelva a evaluar en el ciclo de barrido posterior) cada 4.0 segundos. Dicho contacto puede usarse como habilitador en otros rungs para realizar conteos, destellos o activaciones periódicas de motores.
+
+\subsubsection{Diagrama Ladder}
+La Fig.~\ref{fig:astable} muestra el diseño clásico de auto-reset.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw[thick] (0,0.6) -- (0,-0.6);
+  \draw[thick] (7,0.6) -- (7,-0.6);
+  \draw[thick] (0,0) -- (7,0);
+  \node[no contact] at (1.5,0) {};
+  \node[above] at (1.5,0.2) {$I_0$};
+  \node[nc contact] at (3.5,0) {};
+  \node[above] at (3.5,0.2) {$T_0$};
+  \node[block] at (5.5,0) {TIM0\\40};
+\end{tikzpicture}
+\caption{Implementación de un oscilador astable de 4.0 segundos.}
+\label{fig:astable}
+\end{figure}
+
+\subsection{Ejercicio 14: Semáforo Cíclico Simple}
+\textbf{Consigna:} \textit{Construya un semáforo que repita la siguiente secuencia: 20s (Verde), 5s (Amarillo), 20s (Rojo).}
+
+\subsubsection{Asignación de Variables}
+La Tabla~\ref{tab:semaforo_simple_vars} presenta la distribución de temporizadores y salidas lúdicas en el PLC.
+
+\begin{table}[H]
+\centering
+\caption{E/S - Semáforo Simple}
+\label{tab:semaforo_simple_vars}
+\begin{tabularx}{\linewidth}{l c X}
+\toprule
+\textbf{Lámpara / Control} & \textbf{Dirección PLC} & \textbf{Preset / Acción} \\
+\midrule
+Timer Verde & $T_0$ & TIM0 (Preset = 200 para 20s) \\
+Timer Amarillo & $T_1$ & TIM1 (Preset = 50 para 5s) \\
+Timer Rojo & $T_2$ & TIM2 (Preset = 200 para 20s) \\
+Luz Verde & $Q_0$ & Salida física lámpara verde \\
+Luz Amarilla & $Q_1$ & Salida física lámpara amarilla \\
+Luz Roja & $Q_2$ & Salida física lámpara roja \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Descripción del Funcionamiento y Ventanas Temporales}
+Para automatizar procesos cíclicos por fases temporales se utiliza la técnica de temporizadores en cascada. El circuito de control se estructura en dos bloques lógicos separados: la base de tiempos y el mapeo de actuadores:
+
+\begin{enumerate}
+\item **Base de Tiempos (Cascada):** Tres temporizadores ($T_0, T_1$ y $T_2$) se conectan secuencialmente de manera que la finalización de uno inicia la cuenta del siguiente:
+  * El primer temporizador $T_0$ (Verde, 20s) se habilita a través de un contacto normalmente cerrado (NC) del último temporizador de la secuencia ($T_2$). Al energizarse el PLC, como $T_2$ está en cero, el contacto NC está cerrado y $T_0$ comienza a contar.
+  * Cuando $T_0$ culmina su cuenta, su contacto virtual NA en el segundo rung se cierra, habilitando al temporizador $T_1$ (Amarillo, 5s).
+  * Cuando $T_1$ finaliza, su contacto NA en el tercer rung se cierra, activando el temporizador $T_2$ (Rojo, 20s).
+  * Al completarse la cuenta de $T_2$, su contacto virtual NC en la primera hilera se abre momentáneamente. Esto desenergiza a $T_0$, lo cual provoca la apertura de su contacto NA en la segunda hilera y apaga a $T_1$. A su vez, esto abre el contacto NA en la tercera hilera y apaga a $T_2$. Al regresar $T_2$ a cero, su contacto NC se cierra nuevamente en la primera hilera, iniciando un nuevo ciclo sin intervención externa.
+\item **Mapeo de Actuadores (Ventanas Temporales):** Para alimentar las lámparas físicas, se decodifican los estados lógicos de la cascada de tiempos:
+  * **Luz Verde ($Q_0$):** Debe permanecer encendida durante toda la primera fase (mientras $T_0$ esté contando). Su ecuación es:
+  \begin{equation}
+  Q_0 = \bar{T}_0
+  \end{equation}
+  * **Luz Amarilla ($Q_1$):** Se activa solo en la fase de transición (luego de que finalizó $T_0$ pero mientras $T_1$ se encuentre en proceso de conteo). Se modela mediante un contacto NA de $T_0$ en serie con un contacto NC de $T_1$:
+  \begin{equation}
+  Q_1 = T_0 \cdot \bar{T}_1
+  \end{equation}
+  * **Luz Roja ($Q_2$):** Enciende durante la fase final (una vez que concluyeron las fases verde y amarilla, denotado por $T_1=1$, y mientras se mantenga activo el conteo de la fase roja $T_2=0$):
+  \begin{equation}
+  Q_2 = T_1 \cdot \bar{T}_2
+  \end{equation}
+\end{enumerate}
+
+Este esquema estructurado garantiza que nunca puedan encenderse simultáneamente dos lámparas en el mismo semáforo, manteniendo una secuencia de fases segura y limpia.
+
+\subsubsection{Diagrama Ladder}
+La Fig.~\ref{fig:semaforo_simple} muestra la cascada de tiempos y el mapeo de salidas en WinLDR.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.9]
+  \draw[thick] (0,2.6) -- (0,-2.6);
+  \draw[thick] (7,2.6) -- (7,-2.6);
+  
+  % Rung 1: TIM0
+  \draw[thick] (0,2.1) -- (7,2.1);
+  \node[nc contact] at (1.5,2.1) {};
+  \node[above] at (1.5,2.3) {$T_2$};
+  \node[block] at (4.5,2.1) {TIM0\\200};
+  
+  % Rung 2: TIM1
+  \draw[thick] (0,1.3) -- (7,1.3);
+  \node[no contact] at (1.5,1.3) {};
+  \node[above] at (1.5,1.5) {$T_0$};
+  \node[block] at (4.5,1.3) {TIM1\\50};
+  
+  % Rung 3: TIM2
+  \draw[thick] (0,0.5) -- (7,0.5);
+  \node[no contact] at (1.5,0.5) {};
+  \node[above] at (1.5,0.7) {$T_1$};
+  \node[block] at (4.5,0.5) {TIM2\\200};
+  
+  % Rung 4: Salida Verde
+  \draw[thick] (0,-0.3) -- (7,-0.3);
+  \node[nc contact] at (1.5,-0.3) {};
+  \node[above] at (1.5,-0.1) {$T_0$};
+  \node[coil] at (5.5,-0.3) {};
+  \node[above] at (5.5,-0.1) {$Q_0$};
+  
+  % Rung 5: Salida Amarilla
+  \draw[thick] (0,-1.1) -- (7,-1.1);
+  \node[no contact] at (1.5,-1.1) {};
+  \node[above] at (1.5,-0.9) {$T_0$};
+  \node[nc contact] at (3.5,-1.1) {};
+  \node[above] at (3.5,-0.9) {$T_1$};
+  \node[coil] at (5.5,-1.1) {};
+  \node[above] at (5.5,-0.9) {$Q_1$};
+  
+  % Rung 6: Salida Roja
+  \draw[thick] (0,-1.9) -- (7,-1.9);
+  \node[no contact] at (1.5,-1.9) {};
+  \node[above] at (1.5,-1.7) {$T_1$};
+  \node[nc contact] at (3.5,-1.9) {};
+  \node[above] at (3.5,-1.7) {$T_2$};
+  \node[coil] at (5.5,-1.9) {};
+  \node[above] at (5.5,-1.7) {$Q_2$};
+\end{tikzpicture}
+\caption{Diagrama de contactos para el semáforo cíclico simple.}
+\label{fig:semaforo_simple}
+\end{figure}
+
+\subsection{Ejercicio 15: Accionamiento de una Grúa}
+\textbf{Consigna:} \textit{Accionamiento de una grúa. Se trata de controlar la grúa para que realice los ciclos representados en la figura. Partiendo de la posición de reposo (la representada en la figura) realiza el ciclo número 1 cuando el pulsador A es accionado momentáneamente, hasta llegar a la posición de reposo 2, donde permanecerá hasta que se accione momentáneamente el pulsador B para realizar el ciclo número 2. Cuando comienza el ciclo 1 debe activarse un electroimán conectado a una de las salidas del PLC, el mismo se desactiva al llegar al final de este ciclo donde libera la carga.}
+
+\subsubsection{Asignación de Variables}
+La Tabla~\ref{tab:grua_vars} muestra el mapa de conexionado físico de la grúa.
+
+\begin{table}[H]
+\centering
+\caption{Variables del PLC - Control de Grúa}
+\label{tab:grua_vars}
+\begin{tabularx}{\linewidth}{l c X}
+\toprule
+\textbf{Señal Física} & \textbf{Dirección PLC} & \textbf{Descripción lógica} \\
+\midrule
+Pulsador A (Ciclo 1) & $I_0$ & Arranque ciclo de ida (NA, momentáneo) \\
+Pulsador B (Ciclo 2) & $I_1$ & Arranque ciclo de vuelta (NA, momentáneo) \\
+Final Carrera Abajo & $I_2$ & Sensor de altura mínima $S_a$ (NA) \\
+Final Carrera Arriba & $I_3$ & Sensor de altura máxima $S_b$ (NA) \\
+Final Carrera Izq. & $I_4$ & Límite lateral izquierdo $S_c$ (NA) \\
+Final Carrera Der. & $I_5$ & Límite lateral derecho $S_d$ (NA) \\
+Marca Paso 1 (Subida Carga) & $M_0$ & Movimiento vertical hacia arriba (Ida) \\
+Marca Paso 2 (Der. Carga) & $M_1$ & Movimiento horizontal hacia derecha (Ida) \\
+Marca Paso 3 (Bajada Carga) & $M_2$ & Movimiento vertical hacia abajo (Ida) \\
+Marca Reposo Intermedio & $M_3$ & Estado de espera abajo y a la derecha \\
+Marca Paso 4 (Subida Vacío) & $M_4$ & Movimiento vertical hacia arriba (Vuelta) \\
+Marca Paso 5 (Izq. Vacío) & $M_5$ & Movimiento horizontal hacia izquierda (Vuelta) \\
+Marca Paso 6 (Bajada Vacío) & $M_6$ & Movimiento vertical hacia abajo (Vuelta) \\
+Motor Subir & $Q_0$ & Contactor físico del motor - Subir \\
+Motor Bajar & $Q_1$ & Contactor físico del motor - Bajar \\
+Motor Derecha & $Q_2$ & Contactor físico del motor - Traslación Derecha \\
+Motor Izquierda & $Q_3$ & Contactor físico del motor - Traslación Izquierda \\
+Electroimán & $Q_4$ & Actuador de sujeción electromagnética de carga \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Diseño de la Secuencia mediante Máquina de Estados}
+El control secuencial complejo de la grúa se resuelve de manera profesional mediante un diseño estructurado de máquina de estados de transiciones activas por software. Este enfoque reemplaza la lógica cableada y evita comportamientos indeterminados ante pulsaciones dobles o ruidos en los sensores.
+
+El proceso se divide en dos ciclos principales de traslación gobernados por marcas de estado internas ($M_0$ a $M_6$) asociadas a instrucciones lúdicas de SET y RESET:
+
+* **Ciclo 1: Secuencia de Ida con Carga (Disparo por $P_a$)**
+  * **Reposo Inicial (Posición 1):** El carro se encuentra abajo ($I_2 = 1$) y en el extremo izquierdo ($I_4 = 1$). El sistema está a la espera de condiciones de inicio.
+  * **Paso 1: Izado de Carga ($M_0$):** Al pulsar momentáneamente $P_a$ ($I_0=1$), si se verifican las condiciones de reposo iniciales ($I_2 \cdot I_4 = 1$), se ejecuta el \texttt{SET} de la marca $M_0$. La grúa comienza a subir.
+  * **Paso 2: Traslación Derecha ($M_1$):** Cuando la grúa alcanza la altura máxima y activa el final de carrera superior $S_b$ ($I_3=1$), la lógica del PLC ejecuta de forma simultánea un \texttt{SET} sobre $M_1$ y un \texttt{RESET} sobre $M_0$. Esto detiene el movimiento de izado y comienza el desplazamiento horizontal hacia la derecha.
+  * **Paso 3: Descenso de Carga ($M_2$):** Al interceptar el sensor de límite derecho $S_d$ ($I_5=1$), se comanda el \texttt{SET} de la marca $M_2$ y el \texttt{RESET} de la marca $M_1$. El carro se detiene y la grúa comienza a descender la carga.
+  * **Reposo Intermedio (Posición 2 - Marca $M_3$):** Al tocar el piso y activarse el final de carrera inferior $S_a$ ($I_2=1$), se setea la marca $M_3$ y se resetea $M_2$. La activación del estado de reposo 2 ($M_3$) desenergiza de forma inmediata al electroimán ($Q_4$), depositando y liberando la carga con seguridad en el extremo derecho.
+  
+* **Ciclo 2: Secuencia de Retorno en Vacío (Disparo por $P_b$)**
+  * **Habilitación de Retorno:** Se inicia desde la posición lúdica de reposo $M_3$ ($M_3=1$), con el gancho abajo ($I_2=1$) y a la derecha ($I_5=1$), al presionar el pulsador físico $P_b$ ($I_1=1$).
+  * **Paso 4: Izado Secundario ($M_4$):** Al cumplirse las condiciones anteriores, se ejecuta el \texttt{SET} de $M_4$ y se limpia la marca de reposo anterior mediante el \texttt{RESET} de $M_3$. El motor de elevación comienza a subir el gancho vacío.
+  * **Paso 5: Traslación Izquierda ($M_5$):** Al llegar a la parte superior y activarse $S_b$ ($I_3=1$), se setea $M_5$ y se resetea $M_4$, deteniendo la subida y desplazando el carro hacia la izquierda de retorno al origen.
+  * **Paso 6: Descenso Final ($M_6$):** Al alcanzar el extremo izquierdo detectado por $S_c$ ($I_4=1$), se setea la marca $M_6$ y se resetea $M_5$, iniciando el descenso final del gancho.
+  * **Retorno al Origen:** Al completarse el descenso y tocar el suelo ($I_2=1$), se ejecuta el \texttt{RESET} de la última marca del ciclo $M_6$. El sistema completo regresa a su estado inicial estable en vacío.
+
+\subsubsection{Unificación de Salidas (Evitación de Bobinas Duplicadas)}
+Una de las reglas de oro de la programación de PLCs es no repetir bobinas lógicas del mismo tipo en diferentes líneas del programa. Si se colocaran bobinas directas de los actuadores ($Q_0, Q_1, Q_4$, etc.) en cada una de las líneas secuenciales de transición, el comportamiento del programa fallaría debido al scan: la última línea leída sobreescribiría los valores resueltos por las líneas anteriores. 
+
+Para resolver esto, la lógica secuencial se procesa exclusivamente utilizando las marcas internas auxiliares. En la sección final del programa, se realiza una unificación de marcas mediante ramales en paralelo para excitar una sola vez cada bobina de salida física real:
+\begin{align}
+Q_0 \text{ (Subir)} &= M_0 + M_4 \\
+Q_1 \text{ (Bajar)} &= M_2 + M_6 \\
+Q_2 \text{ (Derecha)} &= M_1 \\
+Q_3 \text{ (Izquierda)} &= M_5 \\
+Q_4 \text{ (Electroimán)} &= M_0 + M_1 + M_2
+\end{align}
+
+Note que el electroimán $Q_4$ se mantiene activo de forma ininterrumpida durante toda la ida del ciclo 1 ($M_0$ al subir, $M_1$ en el viaje a la derecha y $M_2$ al bajar), asegurando la sujeción de la pieza hasta que se active la marca de reposo 2 ($M_3$), momento en el cual se apaga.
+
+\subsubsection{Diagramas Ladder}
+Las Figs.~\ref{fig:grua_c1}, \ref{fig:grua_c2} y \ref{fig:grua_out} muestran el programa Ladder para la grúa en WinLDR.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.85]
+  \draw[thick] (0,2.6) -- (0,-3.4);
+  \draw[thick] (7,2.6) -- (7,-3.4);
+  
+  % Hilera 1: M0 SET
+  \draw[thick] (0,2.1) -- (7,2.1);
+  \node[no contact] at (1.0,2.1) {};
+  \node[above] at (1.0,2.3) {$I_0$};
+  \node[no contact] at (2.2,2.1) {};
+  \node[above] at (2.2,2.3) {$I_2$};
+  \node[no contact] at (3.4,2.1) {};
+  \node[above] at (3.4,2.3) {$I_4$};
+  \node[coil set] at (5.5,2.1) {};
+  \node[above] at (5.5,2.3) {$M_0$};
+  
+  % Hilera 2: M1 SET, M0 RESET
+  \draw[thick] (0,0.9) -- (7,0.9);
+  \node[no contact] at (1.2,0.9) {};
+  \node[above] at (1.2,1.1) {$I_3$};
+  \node[no contact] at (2.4,0.9) {};
+  \node[above] at (2.4,1.1) {$M_0$};
+  
+  \draw[thick] (3.4,0.9) -- (3.4,0.1) -- (3.6,0.1);
+  \node[coil set] at (5.5,0.9) {};
+  \node[above] at (5.5,1.1) {$M_1$};
+  \node[coil reset] at (5.5,0.1) {};
+  \node[above] at (5.5,0.3) {$M_0$};
+  \draw[thick] (6.0,0.1) -- (6.2,0.1) -- (6.2,0.9);
+  
+  % Hilera 3: M2 SET, M1 RESET
+  \draw[thick] (0,-0.9) -- (7,-0.9);
+  \node[no contact] at (1.2,-0.9) {};
+  \node[above] at (1.2,-0.7) {$I_5$};
+  \node[no contact] at (2.4,-0.9) {};
+  \node[above] at (2.4,-0.7) {$M_1$};
+  
+  \draw[thick] (3.4,-0.9) -- (3.4,-1.7) -- (3.6,-1.7);
+  \node[coil set] at (5.5,-0.9) {};
+  \node[above] at (5.5,-0.7) {$M_2$};
+  \node[coil reset] at (5.5,-1.7) {};
+  \node[above] at (5.5,-1.5) {$M_1$};
+  \draw[thick] (6.0,-1.7) -- (6.2,-1.7) -- (6.2,-0.9);
+  
+  % Hilera 4: M3 SET, M2 RESET
+  \draw[thick] (0,-2.5) -- (7,-2.5);
+  \node[no contact] at (1.2,-2.5) {};
+  \node[above] at (1.2,-2.3) {$I_2$};
+  \node[no contact] at (2.4,-2.5) {};
+  \node[above] at (2.4,-2.3) {$M_2$};
+  
+  \draw[thick] (3.4,-2.5) -- (3.4,-3.1) -- (3.6,-3.1);
+  \node[coil set] at (5.5,-2.5) {};
+  \node[above] at (5.5,-2.3) {$M_3$};
+  \node[coil reset] at (5.5,-3.1) {};
+  \node[above] at (5.5,-2.9) {$M_2$};
+  \draw[thick] (6.0,-3.1) -- (6.2,-3.1) -- (6.2,-2.5);
+\end{tikzpicture}
+\caption{Ladder de la grúa - Ciclo 1 (Ida).}
+\label{fig:grua_c1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.85]
+  \draw[thick] (0,2.6) -- (0,-3.4);
+  \draw[thick] (7,2.6) -- (7,-3.4);
+  
+  % Hilera 5: M4 SET, M3 RESET
+  \draw[thick] (0,2.1) -- (7,2.1);
+  \node[no contact] at (0.8,2.1) {};
+  \node[above] at (0.8,2.3) {$I_1$};
+  \node[no contact] at (1.8,2.1) {};
+  \node[above] at (1.8,2.3) {$I_2$};
+  \node[no contact] at (2.8,2.1) {};
+  \node[above] at (2.8,2.3) {$I_5$};
+  \node[no contact] at (3.8,2.1) {};
+  \node[above] at (3.8,2.3) {$M_3$};
+  
+  \draw[thick] (4.4,2.1) -- (4.4,1.3) -- (4.6,1.3);
+  \node[coil set] at (5.5,2.1) {};
+  \node[above] at (5.5,2.3) {$M_4$};
+  \node[coil reset] at (5.5,1.3) {};
+  \node[above] at (5.5,1.5) {$M_3$};
+  \draw[thick] (6.0,1.3) -- (6.2,1.3) -- (6.2,2.1);
+  
+  % Hilera 6: M5 SET, M4 RESET
+  \draw[thick] (0,0.1) -- (7,0.1);
+  \node[no contact] at (1.2,0.1) {};
+  \node[above] at (1.2,0.3) {$I_3$};
+  \node[no contact] at (2.4,0.1) {};
+  \node[above] at (2.4,0.3) {$M_4$};
+  
+  \draw[thick] (3.4,0.1) -- (3.4,-0.7) -- (3.6,-0.7);
+  \node[coil set] at (5.5,0.1) {};
+  \node[above] at (5.5,0.3) {$M_5$};
+  \node[coil reset] at (5.5,-0.7) {};
+  \node[above] at (5.5,-0.5) {$M_4$};
+  \draw[thick] (6.0,-0.7) -- (6.2,-0.7) -- (6.2,0.1);
+  
+  % Hilera 7: M6 SET, M5 RESET
+  \draw[thick] (0,-1.7) -- (7,-1.7);
+  \node[no contact] at (1.2,-1.7) {};
+  \node[above] at (1.2,-1.5) {$I_4$};
+  \node[no contact] at (2.4,-1.7) {};
+  \node[above] at (2.4,-1.5) {$M_5$};
+  
+  \draw[thick] (3.4,-1.7) -- (3.4,-2.5) -- (3.6,-2.5);
+  \node[coil set] at (5.5,-1.7) {};
+  \node[above] at (5.5,-1.5) {$M_6$};
+  \node[coil reset] at (5.5,-2.5) {};
+  \node[above] at (5.5,-2.3) {$M_5$};
+  \draw[thick] (6.0,-2.5) -- (6.2,-2.5) -- (6.2,-1.7);
+  
+  % Hilera 8: M6 RESET
+  \draw[thick] (0,-3.1) -- (7,-3.1);
+  \node[no contact] at (1.2,-3.1) {};
+  \node[above] at (1.2,-2.9) {$I_2$};
+  \node[no contact] at (2.4,-3.1) {};
+  \node[above] at (2.4,-2.9) {$M_6$};
+  \node[coil reset] at (5.5,-3.1) {};
+  \node[above] at (5.5,-2.9) {$M_6$};
+\end{tikzpicture}
+\caption{Ladder de la grúa - Ciclo 2 (Vuelta).}
+\label{fig:grua_c2}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.85]
+  \draw[thick] (0,2.8) -- (0,-3.4);
+  \draw[thick] (7,2.8) -- (7,-3.4);
+  
+  % Q0: Subir
+  \draw[thick] (0,2.3) -- (7,2.3);
+  \node[no contact] at (1.5,2.3) {};
+  \node[above] at (1.5,2.5) {$M_0$};
+  
+  \draw[thick] (0.8,2.3) -- (0.8,1.5) -- (1.0,1.5);
+  \node[no contact] at (1.5,1.5) {};
+  \node[above] at (1.5,1.7) {$M_4$};
+  \draw[thick] (2.0,1.5) -- (2.2,1.5) -- (2.2,2.3);
+  
+  \node[coil] at (5.5,2.3) {};
+  \node[above] at (5.5,2.5) {$Q_0$};
+  
+  % Q1: Bajar
+  \draw[thick] (0,0.7) -- (7,0.7);
+  \node[no contact] at (1.5,0.7) {};
+  \node[above] at (1.5,0.9) {$M_2$};
+  
+  \draw[thick] (0.8,0.7) -- (0.8,-0.1) -- (1.0,-0.1);
+  \node[no contact] at (1.5,-0.1) {};
+  \node[above] at (1.5,0.1) {$M_6$};
+  \draw[thick] (2.0,-0.1) -- (2.2,-0.1) -- (2.2,0.7);
+  
+  \node[coil] at (5.5,0.7) {};
+  \node[above] at (5.5,0.9) {$Q_1$};
+  
+  % Q2: Derecha
+  \draw[thick] (0,-0.9) -- (7,-0.9);
+  \node[no contact] at (1.5,-0.9) {};
+  \node[above] at (1.5,-0.7) {$M_1$};
+  \node[coil] at (5.5,-0.9) {};
+  \node[above] at (5.5,-0.7) {$Q_2$};
+  
+  % Q3: Izquierda
+  \draw[thick] (0,-1.7) -- (7,-1.7);
+  \node[no contact] at (1.5,-1.7) {};
+  \node[above] at (1.5,-1.5) {$M_5$};
+  \node[coil] at (5.5,-1.7) {};
+  \node[above] at (5.5,-1.5) {$Q_3$};
+  
+  % Q4: Electroimán
+  \draw[thick] (0,-2.5) -- (7,-2.5);
+  \node[no contact] at (1.5,-2.5) {};
+  \node[above] at (1.5,-2.3) {$M_0$};
+  
+  \draw[thick] (0.8,-2.5) -- (0.8,-3.0) -- (1.0,-3.0);
+  \node[no contact] at (1.5,-3.0) {};
+  \node[above] at (1.5,-2.8) {$M_1$};
+  \draw[thick] (2.0,-3.0) -- (2.2,-3.0) -- (2.2,-2.5);
+  
+  \draw[thick] (0.8,-2.5) -- (0.8,-3.5) -- (1.0,-3.5);
+  \node[no contact] at (1.5,-3.5) {};
+  \node[above] at (1.5,-3.3) {$M_2$};
+  \draw[thick] (2.0,-3.5) -- (2.2,-3.5) -- (2.2,-2.5);
+  
+  \node[coil] at (5.5,-2.5) {};
+  \node[above] at (5.5,-2.3) {$Q_4$};
+\end{tikzpicture}
+\caption{Mapeo final de actuadores físicos de la grúa.}
+\label{fig:grua_out}
+\end{figure}
+
+\subsection{Ejercicio 16: Control de un Ascensor de Tres Pisos}
+\textbf{Consigna:} \textit{Controlar un ascensor de tres pisos. Los sensores Sa, Sb y Sc (NA) indican la posición del ascensor. Los pulsadores Pa, Pb y Pc activarán un motor a través de Q0, para subir; y de Q1, para bajar.}
+
+\subsubsection{Asignación de Variables}
+La Tabla~\ref{tab:ascensor_vars} presenta las variables del sistema.
+
+\begin{table}[H]
+\centering
+\caption{Configuración del PLC - Control de Ascensor}
+\label{tab:ascensor_vars}
+\begin{tabularx}{\linewidth}{l c X}
+\toprule
+\textbf{Señal Física} & \textbf{Dirección PLC} & \textbf{Descripción lógica} \\
+\midrule
+Pulsador Piso 1 & $I_0$ & Orden de llamada al Piso 1 (NA, momentáneo) \\
+Pulsador Piso 2 & $I_1$ & Orden de llamada al Piso 2 (NA, momentáneo) \\
+Pulsador Piso 3 & $I_2$ & Orden de llamada al Piso 3 (NA, momentáneo) \\
+Sensor Piso 1 & $I_3$ & Fin de carrera cabina en Planta Baja $S_a$ (NA) \\
+Sensor Piso 2 & $I_4$ & Fin de carrera cabina en Planta 2 $S_b$ (NA) \\
+Sensor Piso 3 & $I_5$ & Fin de carrera cabina en Planta Alta $S_c$ (NA) \\
+Memoria Llamada 1 & $M_0$ & Registro de llamada activa al Piso 1 \\
+Memoria Llamada 2 & $M_1$ & Registro de llamada activa al Piso 2 \\
+Memoria Llamada 3 & $M_2$ & Registro de llamada activa al Piso 3 \\
+Motor Subir & $Q_0$ & Bobina contactor de sentido ascendente \\
+Motor Bajar & $Q_1$ & Bobina contactor de sentido descendente \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Descripción del Funcionamiento y Lógica Secuencial}
+El control de un ascensor requiere el almacenamiento de llamadas externas y la posterior evaluación de una matriz de dirección lógica para mover la cabina entre plantas.
+
+\begin{enumerate}
+\item **Registro y Borrado de Llamadas:** Dado que los pulsadores de llamada del ascensor ($I_0, I_1, I_2$) son momentáneos, cada llamada se almacena utilizando marcas lúdicas internas de tipo latch ($M_0, M_1, M_2$) gobernadas por instrucciones de SET/RESET. El reset de la marca de llamada se ejecuta de forma segura en el instante en que el ascensor llega físicamente al piso correspondiente, verificado por el cierre del respectivo sensor de planta ($I_{3}, I_{4}, I_{5}$):
+  * Piso 1: SET con $I_0$, RESET con $I_3$.
+  * Piso 2: SET con $I_1$, RESET con $I_4$.
+  * Piso 3: SET con $I_2$, RESET con $I_5$.
+\item **Matriz de Movimiento (Evaluación de Sentido):** Para activar las bobinas de marcha subir ($Q_0$) o bajar ($Q_1$), se realiza un análisis lógico que compara la posición actual de la cabina con las solicitudes de destino registradas en memoria:
+  * **Condiciones para Subir ($Q_0$):** Se activa el contactor de ascenso mediante un comando \texttt{SET} en tres condiciones:
+    1. La cabina está en el Piso 1 ($I_3 = 1$) y hay una llamada registrada para el Piso 2 ($M_1 = 1$).
+    2. La cabina está en el Piso 1 ($I_3 = 1$) y hay una llamada registrada para el Piso 3 ($M_2 = 1$).
+    3. La cabina está en el Piso 2 ($I_4 = 1$) y hay una llamada registrada para el Piso 3 ($M_2 = 1$).
+  * **Condiciones para Bajar ($Q_1$):** Se activa el contactor de descenso mediante un comando \texttt{SET} en tres condiciones simétricas:
+    1. La cabina está en el Piso 3 ($I_5 = 1$) y hay una llamada para el Piso 2 ($M_1 = 1$).
+    2. La cabina está en el Piso 3 ($I_5 = 1$) y hay una llamada para el Piso 1 ($M_0 = 1$).
+    3. La cabina está en el Piso 2 ($I_4 = 1$) y hay una llamada para el Piso 1 ($M_0 = 1$).
+  * **Lógica de Detención:** El motor debe detener su marcha cuando la cabina llega a un piso que posea una llamada activa asignada en memoria. Se ejecuta un \texttt{RESET} sobre ambas bobinas de giro ($Q_0$ y $Q_1$) cuando se cumple la condición:
+  \begin{equation}
+  \text{Detener} = (I_3 \cdot M_0) + (I_4 \cdot M_1) + (I_5 \cdot M_2)
+  \end{equation}
+\end{enumerate}
+
+Este diseño asegura que los viajes entre pisos alejados (por ejemplo, del Piso 1 al Piso 3) sean fluidos y continuos. Cuando la cabina viaja hacia arriba y cruza el Piso 2, activa temporalmente el sensor de paso $I_4$. En ese instante, la lógica de detención evalúa si detenerse: como no hay ninguna llamada activa en el Piso 2 ($M_1 = 0$), el término de parada correspondiente es nulo ($I_4 \cdot M_1 = 0$), lo que permite que el ascensor continúe su trayecto de subida hasta el piso de destino original.
+
+\subsubsection{Diagramas Ladder}
+Las Figs.~\ref{fig:ascensor_calls} y \ref{fig:ascensor_motor} muestran la lógica del ascensor.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.85]
+  \draw[thick] (0,2.6) -- (0,-3.4);
+  \draw[thick] (7,2.6) -- (7,-3.4);
+  
+  % Llamada Piso 1
+  \draw[thick] (0,2.1) -- (7,2.1);
+  \node[no contact] at (1.5,2.1) {};
+  \node[above] at (1.5,2.3) {$I_0$};
+  \node[coil set] at (5.5,2.1) {};
+  \node[above] at (5.5,2.3) {$M_0$};
+  
+  \draw[thick] (0,1.3) -- (7,1.3);
+  \node[no contact] at (1.5,1.3) {};
+  \node[above] at (1.5,1.5) {$I_3$};
+  \node[coil reset] at (5.5,1.3) {};
+  \node[above] at (5.5,1.5) {$M_0$};
+  
+  % Llamada Piso 2
+  \draw[thick] (0,0.3) -- (7,0.3);
+  \node[no contact] at (1.5,0.3) {};
+  \node[above] at (1.5,0.5) {$I_1$};
+  \node[coil set] at (5.5,0.3) {};
+  \node[above] at (5.5,0.5) {$M_1$};
+  
+  \draw[thick] (0,-0.5) -- (7,-0.5);
+  \node[no contact] at (1.5,-0.5) {};
+  \node[above] at (1.5,-0.3) {$I_4$};
+  \node[coil reset] at (5.5,-0.5) {};
+  \node[above] at (5.5,-0.3) {$M_1$};
+  
+  % Llamada Piso 3
+  \draw[thick] (0,-1.5) -- (7,-1.5);
+  \node[no contact] at (1.5,-1.5) {};
+  \node[above] at (1.5,-1.3) {$I_2$};
+  \node[coil set] at (5.5,-1.5) {};
+  \node[above] at (5.5,-1.3) {$M_2$};
+  
+  \draw[thick] (0,-2.3) -- (7,-2.3);
+  \node[no contact] at (1.5,-2.3) {};
+  \node[above] at (1.5,-2.1) {$I_5$};
+  \node[coil reset] at (5.5,-2.3) {};
+  \node[above] at (5.5,-2.1) {$M_2$};
+\end{tikzpicture}
+\caption{Lógica Ladder - Registro de Llamadas del ascensor.}
+\label{fig:ascensor_calls}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.85]
+  \draw[thick] (0,2.8) -- (0,-3.4);
+  \draw[thick] (7,2.8) -- (7,-3.4);
+  
+  % SET Q0: Subir
+  \draw[thick] (0,2.3) -- (7,2.3);
+  \node[no contact] at (1.5,2.3) {};
+  \node[above] at (1.5,2.5) {$I_3$};
+  \node[no contact] at (3.2,2.3) {};
+  \node[above] at (3.2,2.5) {$M_1$};
+  
+  \draw[thick] (2.5,2.3) -- (2.5,1.5) -- (3.0,1.5);
+  \node[no contact] at (3.6,1.5) {};
+  \node[above] at (3.6,1.7) {$M_2$};
+  \draw[thick] (4.1,1.5) -- (4.4,1.5) -- (4.4,2.3);
+  
+  \draw[thick] (0.8,2.3) -- (0.8,0.7) -- (1.0,0.7);
+  \node[no contact] at (1.5,0.7) {};
+  \node[above] at (1.5,0.9) {$I_4$};
+  \node[no contact] at (3.2,0.7) {};
+  \node[above] at (3.2,0.9) {$M_2$};
+  \draw[thick] (4.1,0.7) -- (4.6,0.7) -- (4.6,2.3);
+  
+  \node[coil set] at (5.8,2.3) {};
+  \node[above] at (5.8,2.5) {$Q_0$};
+  
+  % SET Q1: Bajar
+  \draw[thick] (0,-0.5) -- (7,-0.5);
+  \node[no contact] at (1.5,-0.5) {};
+  \node[above] at (1.5,-0.3) {$I_5$};
+  \node[no contact] at (3.2,-0.5) {};
+  \node[above] at (3.2,-0.3) {$M_1$};
+  
+  \draw[thick] (2.5,-0.5) -- (2.5,-1.3) -- (3.0,-1.3);
+  \node[no contact] at (3.6,-1.3) {};
+  \node[above] at (3.6,-1.1) {$M_0$};
+  \draw[thick] (4.1,-1.3) -- (4.4,-1.3) -- (4.4,-0.5);
+  
+  \draw[thick] (0.8,-0.5) -- (0.8,-2.1) -- (1.0,-2.1);
+  \node[no contact] at (1.5,-2.1) {};
+  \node[above] at (1.5,-1.9) {$I_4$};
+  \node[no contact] at (3.2,-2.1) {};
+  \node[above] at (3.2,-1.9) {$M_0$};
+  \draw[thick] (4.1,-2.1) -- (4.6,-2.1) -- (4.6,-0.5);
+  
+  \node[coil set] at (5.8,-0.5) {};
+  \node[above] at (5.8,-0.3) {$Q_1$};
+  
+  % RESETs
+  \draw[thick] (0,-2.9) -- (7,-2.9);
+  \node[no contact] at (1.2,-2.9) {};
+  \node[above] at (1.2,-2.7) {$I_3$};
+  \node[no contact] at (2.4,-2.9) {};
+  \node[above] at (2.4,-2.7) {$M_0$};
+  
+  \draw[thick] (0.8,-2.9) -- (0.8,-3.4) -- (1.0,-3.4);
+  \node[no contact] at (1.5,-3.4) {};
+  \node[above] at (1.5,-3.2) {$I_4$};
+  \node[no contact] at (2.7,-3.4) {};
+  \node[above] at (2.7,-3.2) {$M_1$};
+  \draw[thick] (3.2,-3.4) -- (3.4,-3.4) -- (3.4,-2.9);
+  
+  \draw[thick] (0.8,-2.9) -- (0.8,-3.9) -- (1.0,-3.9);
+  \node[no contact] at (1.5,-3.9) {};
+  \node[above] at (1.5,-3.7) {$I_5$};
+  \node[no contact] at (2.7,-3.9) {};
+  \node[above] at (2.7,-3.7) {$M_2$};
+  \draw[thick] (3.2,-3.9) -- (3.6,-3.9) -- (3.6,-2.9);
+  
+  \draw[thick] (4.2,-2.9) -- (4.2,-3.4) -- (4.4,-3.4);
+  \node[coil reset] at (5.5,-2.9) {};
+  \node[above] at (5.5,-2.7) {$Q_0$};
+  \node[coil reset] at (5.5,-3.4) {};
+  \node[above] at (5.5,-3.2) {$Q_1$};
+  \draw[thick] (6.0,-3.4) -- (6.2,-3.4) -- (6.2,-2.9);
+\end{tikzpicture}
+\caption{Lógica Ladder - Control de giro y detención de motores.}
+\label{fig:ascensor_motor}
+\end{figure}
+
+\subsection{Ejercicio 17: Control de Semáforos de una Calle con Intersección}
+\textbf{Consigna:} \textit{Controlar los semáforos de una calle con un cruce. Se deben coordinar las luces de dos semáforos ($S_1$ y $S_2$) para gestionar el flujo vehicular de acuerdo con un diagrama de tiempos cíclico de 20 segundos totales.}
+
+\subsubsection{Asignación de Variables}
+La Tabla~\ref{tab:semaforos_cruce_vars} detalla las salidas físicas y los timers del sistema.
+
+\begin{table}[H]
+\centering
+\caption{Variables - Cruce de Semáforos}
+\label{tab:semaforos_cruce_vars}
+\begin{tabularx}{\linewidth}{l c X}
+\toprule
+\textbf{Elemento} & \textbf{Dirección PLC} & \textbf{Fórmula / Tiempos} \\
+\midrule
+Timer Fase 1 & $T_0$ & TIM0 (Fase 1 S1 Verde/S2 Rojo, Preset = 80 $\rightarrow$ 8s) \\
+Timer Fase 2 & $T_1$ & TIM1 (Fase 2 S1 Amarillo/S2 Rojo, Preset = 20 $\rightarrow$ 2s) \\
+Timer Fase 3 & $T_2$ & TIM2 (Fase 3 S1 Rojo/S2 Verde, Preset = 80 $\rightarrow$ 8s) \\
+Timer Fase 4 & $T_3$ & TIM3 (Fase 4 S1 Rojo/S2 Amarillo, Preset = 20 $\rightarrow$ 2s) \\
+$S_1$ Verde & $Q_0$ & Salida física luz verde Semáforo 1 \\
+$S_1$ Amarillo & $Q_1$ & Salida física luz amarilla Semáforo 1 \\
+$S_1$ Rojo & $Q_2$ & Salida física luz roja Semáforo 1 \\
+$S_2$ Verde & $Q_3$ & Salida física luz verde Semáforo 2 \\
+$S_2$ Amarillo & $Q_4$ & Salida física luz amarilla Semáforo 2 \\
+$S_2$ Rojo & $Q_5$ & Salida física luz roja Semáforo 2 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Descripción del Funcionamiento y Fases Temporales}
+Para controlar un cruce vial de forma segura, el ciclo de trabajo de 20 segundos se segmenta en cuatro fases temporales ejecutadas secuencialmente por una cascada de temporizadores ($T_0$ a $T_3$). Los tiempos se programan considerando las especificaciones del diagrama temporal dado:
+
+* **Fases del Semáforo 1 ($S_1$):**
+  * **Verde ($Q_0$):** Enciende al inicio del ciclo y dura 8 segundos (Fase 1, gobernada por el conteo de $T_0$). Ecuación: $Q_0 = \bar{T}_0$.
+  * **Amarillo ($Q_1$):** Se activa tras la finalización de $T_0$ y dura 2 segundos (Fase 2, gobernada por el conteo de $T_1$, es decir, de la marca temporal $T_0$ a la $T_1$). Ecuación: $Q_1 = T_0 \cdot \bar{T}_1$.
+  * **Rojo ($Q_2$):** Enciende una vez finalizada la fase amarilla del semáforo 1 (Fase 3, iniciada cuando $T_1$ culmina, $T_1 = 1$) y permanece activo hasta completar las fases 3 y 4 (cubriendo el paso por verde y amarillo de la calle cruzada). Ecuación: $Q_2 = T_1$.
+  
+* **Fases del Semáforo 2 ($S_2$):**
+  * **Rojo ($Q_5$):** Para garantizar el flujo libre del semáforo 1, el semáforo 2 debe estar en rojo durante las fases 1 y 2 (un total de 10 segundos). Esto equivale al tiempo en que el temporizador de la fase 2 ($T_1$) se encuentra en proceso de cuenta. Ecuación: $Q_5 = \bar{T}_1$.
+  * **Verde ($Q_3$):** Enciende inmediatamente después de que el semáforo 1 pasa a rojo (fase 3, iniciada tras finalizar $T_1$, con $T_1=1$) y permanece activo por 8 segundos hasta que culmina el temporizador de la fase 3 ($T_2=0$). Ecuación: $Q_3 = T_1 \cdot \bar{T}_2$.
+  * **Amarillo ($Q_4$):** Se activa tras finalizar $T_2$ ($T_2=1$) y permanece encendido durante 2 segundos hasta el cierre del ciclo total marcado por el fin de la fase 4 ($T_3=0$). Ecuación: $Q_4 = T_2 \cdot \bar{T}_3$.
+
+La desconexión y reinicio continuo se resuelven colocando un contacto NC de $T_3$ en serie con el primer temporizador $T_0$. Al culminar la fase 4 ($T_3$ pasa a 1), el contacto se abre e interrumpe toda la cascada, reiniciando los acumuladores del PLC a cero y cerrando nuevamente el contacto en el siguiente ciclo de scan para iniciar una nueva secuencia.
+
+\subsubsection{Diagramas Ladder}
+Las Figs.~\ref{fig:semaforo_cruce_timers} y \ref{fig:semaforo_cruce_outs} detallan la cascada y el mapeo de lámparas físicas.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.9]
+  \draw[thick] (0,1.8) -- (0,-1.8);
+  \draw[thick] (7,1.8) -- (7,-1.8);
+  
+  % TIM0
+  \draw[thick] (0,1.3) -- (7,1.3);
+  \node[nc contact] at (1.5,1.3) {};
+  \node[above] at (1.5,1.5) {$T_3$};
+  \node[block] at (4.5,1.3) {TIM0\\80};
+  
+  % TIM1
+  \draw[thick] (0,0.5) -- (7,0.5);
+  \node[no contact] at (1.5,0.5) {};
+  \node[above] at (1.5,0.7) {$T_0$};
+  \node[block] at (4.5,0.5) {TIM1\\20};
+  
+  % TIM2
+  \draw[thick] (0,-0.3) -- (7,-0.3);
+  \node[no contact] at (1.5,-0.3) {};
+  \node[above] at (1.5,-0.1) {$T_1$};
+  \node[block] at (4.5,-0.3) {TIM2\\80};
+  
+  % TIM3
+  \draw[thick] (0,-1.1) -- (7,-1.1);
+  \node[no contact] at (1.5,-1.1) {};
+  \node[above] at (1.5,-0.9) {$T_2$};
+  \node[block] at (4.5,-1.1) {TIM3\\20};
+\end{tikzpicture}
+\caption{Cadena en cascada de temporizadores para el cruce.}
+\label{fig:semaforo_cruce_timers}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw[thick] (0,2.6) -- (0,-2.6);
+  \draw[thick] (7,2.6) -- (7,-2.6);
+  
+  % Q0: S1 Verde
+  \draw[thick] (0,2.1) -- (7,2.1);
+  \node[nc contact] at (1.5,2.1) {};
+  \node[above] at (1.5,2.3) {$T_0$};
+  \node[coil] at (5.5,2.1) {};
+  \node[above] at (5.5,2.3) {$Q_0$};
+  
+  % Q1: S1 Amarillo
+  \draw[thick] (0,1.3) -- (7,1.3);
+  \node[no contact] at (1.5,1.3) {};
+  \node[above] at (1.5,1.5) {$T_0$};
+  \node[nc contact] at (3.5,1.3) {};
+  \node[above] at (3.5,1.5) {$T_1$};
+  \node[coil] at (5.5,1.3) {};
+  \node[above] at (5.5,1.5) {$Q_1$};
+  
+  % Q2: S1 Rojo
+  \draw[thick] (0,0.5) -- (7,0.5);
+  \node[no contact] at (1.5,0.5) {};
+  \node[above] at (1.5,0.7) {$T_1$};
+  \node[coil] at (5.5,0.5) {};
+  \node[above] at (5.5,0.7) {$Q_2$};
+  
+  % Q3: S2 Verde
+  \draw[thick] (0,-0.3) -- (7,-0.3);
+  \node[no contact] at (1.5,-0.3) {};
+  \node[above] at (1.5,-0.1) {$T_1$};
+  \node[nc contact] at (3.5,-0.3) {};
+  \node[above] at (3.5,-0.1) {$T_2$};
+  \node[coil] at (5.5,-0.3) {};
+  \node[above] at (5.5,-0.1) {$Q_3$};
+  
+  % Q4: S2 Amarillo
+  \draw[thick] (0,-1.1) -- (7,-1.1);
+  \node[no contact] at (1.5,-1.1) {};
+  \node[above] at (1.5,-0.9) {$T_2$};
+  \node[nc contact] at (3.5,-1.1) {};
+  \node[above] at (3.5,-0.9) {$T_3$};
+  \node[coil] at (5.5,-1.1) {};
+  \node[above] at (5.5,-0.9) {$Q_4$};
+  
+  % Q5: S2 Rojo
+  \draw[thick] (0,-1.9) -- (7,-1.9);
+  \node[nc contact] at (1.5,-1.9) {};
+  \node[above] at (1.5,-1.7) {$T_1$};
+  \node[coil] at (5.5,-1.9) {};
+  \node[above] at (5.5,-1.7) {$Q_5$};
+\end{tikzpicture}
+\caption{Lógica Ladder - Mapeo de lámparas físicas de intersección.}
+\label{fig:semaforo_cruce_outs}
+\end{figure}
+
+\section{Conclusiones}
+En el transcurso del desarrollo de este trabajo práctico de laboratorio, se ha consolidado el entendimiento práctico de la programación en lenguaje Ladder utilizando el entorno del PLC IDEC Izumi Micro3. 
+
+El planteo de las funciones combinacionales simples ha servido de base para estudiar la implementación de elementos secuenciales de retención por software (auto-enclavamiento). Mediante el desarrollo analítico y gráfico, se ha comprobado la equivalencia exacta de este automatismo básico con un flip-flop RS dominante al reset, piedra angular de la seguridad en automatización industrial.
+
+Asimismo, los ejercicios complejos han permitido dominar técnicas avanzadas como la cascada de temporizadores (empleada en semáforos), la unificación de salidas lógicas para evitar bobinas duplicadas (regla de oro de programación de PLCs para prevenir comportamientos erráticos de scan), y la estructuración de máquinas de estados secuenciales y matrices de posición mediante el uso de marcas lógicas internas de enclavamiento SET/RESET (como en la grúa y el ascensor). Estos conceptos garantizan el diseño de automatismos estables, robustos y, sobre todo, seguros mecánicamente y eléctricamente ante interrupciones de alimentación o fallas de suministro en el proceso físico controlado.
+
+\end{document}
