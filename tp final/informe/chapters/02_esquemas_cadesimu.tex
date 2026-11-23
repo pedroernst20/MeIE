@@ -1,0 +1,509 @@
+\section{Esquemas Eléctricos Normalizados y Simulación en CADe\_SIMU}
+\label{sec:esquemas_cadesimu}
+
+En este capítulo se formalizan los esquemas eléctricos multifilares de potencia y mando del accionamiento motriz bajo normas \mbox{IEC 60617} (simbología) e \mbox{IEC 81346} (designación referencial), junto con la validación eléctrica preliminar en el entorno \textbf{CADe\_SIMU v3.0}.
+
+\subsection{Criterios de Designación y Nota Técnica sobre el Bloque Auxiliar}
+
+Para garantizar la trazabilidad inequívoca entre el tablero eléctrico, el código del autómata y el gemelo digital en Factory I/O, se adoptan las siguientes decisiones de ingeniería de detalle respecto del anteproyecto:
+
+\begin{enumerate}[leftmargin=*, noitemsep]
+    \item \textbf{Designación \texttt{-QM1} (IEC 81346):} El guardamotor magnetotérmico se identifica como \texttt{-QM1} (en reemplazo de la notación provisoria $Q_1$ del anteproyecto), evitando toda colisión nominal con la salida digital \texttt{Q1} del autómata Siemens LOGO!~24CE.
+    \item \textbf{Arquitectura de 2 Componentes (Coordinación Tipo~2):} De acuerdo con la norma \mbox{IEC 60947-4-1}, la cadena de fuerza se limita al guardamotor \texttt{-QM1} (Siemens SIRIUS \texttt{3RV2011-1HA10}, rango \SIrange{5.5}{8.0}{\A}, calibrado a $I_r = \SI{6.6}{\A}$, $I_{cu} = \SI{100}{\kA}$) y al contactor \texttt{-KM1} (Siemens SIRIUS \texttt{3RT2016-1BB41}, \SI{9}{\A} en categoría AC-3), suprimiendo el relé térmico separado.
+    \item \textbf{Discriminación de falla mediante \texttt{3RV2921-1M} frente a \texttt{3RV2901-1E}:} En el anteproyecto se citó genéricamente el bloque auxiliar transversal \texttt{3RV2901-1E} ($1\text{\,NA}+1\text{\,NC}$, bornes \texttt{13-14}/\texttt{21-22}), el cual cambia de estado tanto ante apertura manual como por disparo. Para la ingeniería de detalle se especifica el bloque señalizador de disparo lateral \textbf{\texttt{3RV2921-1M}} (bornes \texttt{57-58} NA y \texttt{65-66} NC), cuyo contacto NC (\texttt{65-66}) conmuta exclusivamente ante disparo por sobrecarga o cortocircuito. Cableado hacia la entrada \texttt{I4} del PLC bajo lógica de \textbf{seguridad positiva (\textit{fail-safe})}, permanece cerrado en operación normal ($\texttt{I4}=1$) y se abre al dispararse \texttt{-QM1} ($\texttt{I4}=0$), asegurando corte inmediato ante falla o rotura de conductor.
+    \item \textbf{Supresor de sobretensión en bobina \texttt{-KM1}:} Dado que la salida \texttt{Q1} del LOGO!~24CE es a transistor (\SI{0.3}{\A} máx., tipo \textit{sourcing} $+\SI{24}{\V}_{\text{DC}}$) y la bobina de \texttt{-KM1} consume $\approx \SI{4}{\W}$ ($\SI{0.167}{\A}$), se instala el módulo diodo volante \textbf{\texttt{3RT2916-1DG00}} en antiparalelo sobre \texttt{A1-A2} para absorber la energía inductiva ($L\,\mathrm{d}i/\mathrm{d}t$) durante la desconexión.
+\end{enumerate}
+
+\subsection{Esquema Multifilar de Potencia}
+
+La Fig.~\ref{fig:esquema_potencia} presenta el esquema multifilar de fuerza motriz trifásica ($3 \times \SI{380}{\V}_{\text{AC}}$, \SI{50}{\Hz}) con conductor de protección \texttt{PE} continuo hasta la carcasa del motor asincrónico \texttt{-M1} (\SI{3.0}{\kW}, \SI{380}{\V}, \SI{50}{\Hz}, $4\text{ polos}$, $I_n = \SI{6.62}{\A}$), identificando los bornes normalizados \texttt{1/L1-2/T1}, \texttt{3/L2-4/T2}, \texttt{5/L3-6/T3} y \texttt{U1-V1-W1-PE}.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.96\columnwidth}{!}{%
+\begin{circuitikz}[
+    font=\sffamily\scriptsize,
+    line width=0.8pt
+]
+    % Coordenadas de fases: PE=-0.2, L1=1.8, L2=3.1, L3=4.4
+    \def\xPE{-0.2}
+    \def\xLa{1.8}
+    \def\xLb{3.1}
+    \def\xLc{4.4}
+
+    % Cabecera de alimentación
+    \node[font=\footnotesize\bfseries, color=green!55!black] at (\xPE, 10.1) {PE};
+    \node[font=\footnotesize\bfseries] at (\xLa, 10.1) {L1};
+    \node[font=\footnotesize\bfseries] at (\xLb, 10.1) {L2};
+    \node[font=\footnotesize\bfseries] at (\xLc, 10.1) {L3};
+    \node[anchor=west, font=\scriptsize\bfseries, align=left] at (5.0, 10.0)
+        {Red Trifásica\\$3\times \SI{380}{\V}_{\text{AC}},\ \SI{50}{\Hz}$};
+
+    % Tramo superior hasta -QM1
+    \draw[green!55!black, dash pattern=on 5pt off 3pt, line width=0.9pt] (\xPE, 9.8) -- (\xPE, 1.55) -- (2.15, 1.55);
+    \foreach \x in {\xLa, \xLb, \xLc} {
+        \draw (\x, 9.8) -- (\x, 8.85);
+        \fill (\x, 8.85) circle (1.3pt);
+    }
+
+    % Bornes superiores -QM1
+    \node[anchor=east, font=\tiny] at (\xLa-0.05, 9.05) {1/L1};
+    \node[anchor=east, font=\tiny] at (\xLb-0.05, 9.05) {3/L2};
+    \node[anchor=east, font=\tiny] at (\xLc-0.05, 9.05) {5/L3};
+
+    % Polos de -QM1 (Seccionador + Magnético + Térmico)
+    \foreach \x in {\xLa, \xLb, \xLc} {
+        % Cruz de interruptor automático (IEC 60617)
+        \draw (\x-0.08, 8.77) -- (\x+0.08, 8.93);
+        \draw (\x-0.08, 8.93) -- (\x+0.08, 8.77);
+        % Cuchilla móvil
+        \draw[line width=0.9pt] (\x, 8.20) -- (\x-0.28, 8.82);
+        % Disparador magnético (semicírculo)
+        \draw (\x, 8.20) -- (\x, 7.90);
+        \draw (\x, 7.90) arc[start angle=90, end angle=-90, radius=0.14];
+        \draw (\x, 7.62) -- (\x, 7.45);
+        % Disparador térmico (bimetálico rectangular)
+        \draw (\x, 7.45) -- (\x+0.16, 7.45) -- (\x+0.16, 7.15) -- (\x, 7.15) -- (\x, 6.85);
+        \fill (\x, 6.85) circle (1.3pt);
+    }
+
+    % Acoplamiento mecánico -QM1
+    \draw[dashed, line width=0.6pt] (1.05, 8.50) -- (\xLc-0.14, 8.50);
+    \draw (1.05, 8.66) -- (1.05, 8.34);
+    \draw (0.90, 8.50) -- (1.05, 8.50);
+    \node[anchor=east, font=\scriptsize\bfseries] at (0.86, 8.50) {-QM1};
+
+    % Bornes inferiores -QM1
+    \node[anchor=east, font=\tiny] at (\xLa-0.05, 6.65) {2/T1};
+    \node[anchor=east, font=\tiny] at (\xLb-0.05, 6.65) {4/T2};
+    \node[anchor=east, font=\tiny] at (\xLc-0.05, 6.65) {6/T3};
+
+    % Recuadro informativo -QM1
+    \node[anchor=west, draw=orange!75!black, fill=orange!6, rounded corners=2pt,
+          align=left, inner sep=4pt, font=\tiny] (infoQM1) at (5.0, 7.85) {
+        \textbf{\scriptsize -QM1 (Guardamotor)}\\
+        Siemens \texttt{3RV2011-1HA10}\\
+        Rango \SIrange{5.5}{8.0}{\A} ($I_r = \SI{6.6}{\A}$)\\
+        Clase 10, $I_{cu} = \SI{100}{\kA}$\\
+        Aux. disparo \texttt{3RV2921-1M} (\texttt{65-66})
+    };
+
+    % Tramo intermedio -QM1 -> -KM1
+    \foreach \x in {\xLa, \xLb, \xLc} {
+        \draw (\x, 6.85) -- (\x, 5.55);
+        \fill (\x, 5.55) circle (1.3pt);
+    }
+
+    % Bornes superiores -KM1
+    \node[anchor=east, font=\tiny] at (\xLa-0.05, 5.75) {1/L1};
+    \node[anchor=east, font=\tiny] at (\xLb-0.05, 5.75) {3/L2};
+    \node[anchor=east, font=\tiny] at (\xLc-0.05, 5.75) {5/L3};
+
+    % Polos de -KM1 (Contactor AC-3)
+    \foreach \x in {\xLa, \xLb, \xLc} {
+        % Arco de contactor en cierre
+        \draw (\x, 5.55) arc[start angle=90, end angle=270, radius=0.06];
+        \draw[line width=0.9pt] (\x, 4.75) -- (\x-0.25, 5.48);
+        \draw (\x, 4.75) -- (\x, 4.45);
+        \fill (\x, 4.45) circle (1.3pt);
+    }
+
+    % Acoplamiento mecánico -KM1
+    \draw[dashed, line width=0.6pt] (1.15, 5.12) -- (\xLc-0.13, 5.12);
+    \node[anchor=east, font=\scriptsize\bfseries] at (1.10, 5.12) {-KM1};
+
+    % Bornes inferiores -KM1
+    \node[anchor=east, font=\tiny] at (\xLa-0.05, 4.25) {2/T1};
+    \node[anchor=east, font=\tiny] at (\xLb-0.05, 4.25) {4/T2};
+    \node[anchor=east, font=\tiny] at (\xLc-0.05, 4.25) {6/T3};
+
+    % Recuadro informativo -KM1
+    \node[anchor=west, draw=teal!75!black, fill=teal!6, rounded corners=2pt,
+          align=left, inner sep=4pt, font=\tiny] (infoKM1) at (5.0, 5.05) {
+        \textbf{\scriptsize -KM1 (Contactor)}\\
+        Siemens \texttt{3RT2016-1BB41}\\
+        \SI{9}{\A} AC-3 (\SI{400}{\V})\\
+        Bobina $\SI{24}{\V}_{\text{DC}}$ (\texttt{Q1} LOGO!)
+    };
+
+    % Conductores hacia motor -M1
+    \draw (\xLa, 4.45) -- (\xLa, 3.05) -- (2.50, 2.50) -- (2.50, 2.28);
+    \draw (\xLb, 4.45) -- (\xLb, 2.40);
+    \draw (\xLc, 4.45) -- (\xLc, 3.05) -- (3.70, 2.50) -- (3.70, 2.28);
+
+    % Etiqueta de alimentador
+    \node[anchor=west, font=\tiny, color=black!75, align=left] at (4.5, 3.45)
+        {Alimentador Cu $\SI{2.5}{\milli\meter\squared}$\\IRAM NM 247-3 ($I_z \geq I_n$)};
+
+    % Bornes de motor U1, V1, W1, PE
+    \fill (2.50, 2.28) circle (1.3pt);
+    \fill (\xLb, 2.40) circle (1.3pt);
+    \fill (3.70, 2.28) circle (1.3pt);
+    \fill (2.15, 1.55) circle (1.3pt);
+
+    \node[anchor=east, font=\tiny\bfseries] at (2.42, 2.30) {U1};
+    \node[anchor=west, font=\tiny\bfseries] at (\xLb+0.06, 2.65) {V1};
+    \node[anchor=west, font=\tiny\bfseries] at (3.78, 2.30) {W1};
+    \node[anchor=south east, font=\tiny\bfseries, color=green!55!black] at (2.10, 1.60) {PE};
+
+    % Motor M1
+    \draw[fill=blue!8, line width=1.1pt] (3.1, 1.55) circle (0.95cm);
+    \node[align=center, font=\small\bfseries] at (3.1, 1.55) {M1\\[1pt]{\scriptsize $3\sim$}};
+
+    % Recuadro informativo -M1
+    \node[anchor=west, draw=blue!75!black, fill=blue!5, rounded corners=2pt,
+          align=left, inner sep=4pt, font=\tiny] (infoM1) at (5.0, 1.55) {
+        \textbf{\scriptsize -M1 (Motor Cinta)}\\
+        $P_n = \SI{3.0}{\kW}$ (\SI{4.0}{HP}), Y\\
+        $U_n = \SI{380}{\V}$, \SI{50}{\Hz}, 4 polos\\
+        $I_n = \SI{6.62}{\A}$, $\cos\varphi = 0{,}82$, $\eta = 84\%$
+    };
+\end{circuitikz}%
+}
+\caption{Esquema multifilar de potencia del accionamiento directo ($3\times\SI{380}{\V}_{\text{AC}}$) con arquitectura de 2 componentes (\texttt{-QM1} y \texttt{-KM1}) hacia el motor trifásico \texttt{-M1}.}
+\label{fig:esquema_potencia}
+\end{figure}
+
+\subsection{Esquema de Comando en 24 V CC e Interfaz con LOGO!~24CE}
+
+La Fig.~\ref{fig:esquema_comando} ilustra el circuito de mando alimentado desde la red monofásica ($\SI{230}{\V}_{\text{AC}}$) a través del interruptor termomagnético bipolar \texttt{-F1} (Siemens \texttt{5SY4202-7}, \SI{2}{\A} curva C) y la fuente estabilizada \texttt{LOGO!Power 6EP3332} ($\SI{24}{\V}_{\text{DC}}$, \SI{2.5}{\A}). Todas las entradas de parada y falla (\texttt{I2}, \texttt{I3}, \texttt{I4}) operan con contactos NC de seguridad positiva, mientras que la bobina \texttt{-KM1} en \texttt{Q1} incluye el diodo volante \texttt{-D1} (\texttt{3RT2916-1DG00}) en antiparalelo.
+
+\begin{figure*}[tbp]
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{circuitikz}[
+    font=\sffamily\scriptsize,
+    line width=0.75pt
+]
+    % =========================================================
+    % 1. ALIMENTACION 230 VAC -> PIA -F1 -> FUENTE LOGO!Power
+    % =========================================================
+    \node[font=\footnotesize\bfseries] at (0.0, 11.4) {L ($\SI{230}{\V}_{\text{AC}}$)};
+    \node[font=\footnotesize\bfseries] at (1.4, 11.4) {N};
+    \draw (0.0, 11.1) -- (0.0, 10.6);
+    \draw (1.4, 11.1) -- (1.4, 10.6);
+
+    % PIA -F1 (2P)
+    \fill (0.0, 10.6) circle (1.2pt);
+    \fill (1.4, 10.6) circle (1.2pt);
+    \node[anchor=east, font=\tiny] at (-0.05, 10.7) {1};
+    \node[anchor=east, font=\tiny] at (1.35, 10.7) {3};
+    \draw (0.0-0.07, 10.53) -- (0.0+0.07, 10.67);
+    \draw (0.0-0.07, 10.67) -- (0.0+0.07, 10.53);
+    \draw (1.4-0.07, 10.53) -- (1.4+0.07, 10.67);
+    \draw (1.4-0.07, 10.67) -- (1.4+0.07, 10.53);
+    \draw[line width=0.9pt] (0.0, 9.95) -- (-0.25, 10.58);
+    \draw[line width=0.9pt] (1.4, 9.95) -- (1.15, 10.58);
+    \draw[dashed, line width=0.6pt] (-0.35, 10.25) -- (1.27, 10.25);
+    \node[anchor=east, font=\scriptsize\bfseries, align=right] at (-0.40, 10.25)
+        {-F1\\[-1pt]{\tiny \texttt{5SY4202-7}}\\[-1pt]{\tiny 2P \SI{2}{\A} C}};
+    \fill (0.0, 9.95) circle (1.2pt);
+    \fill (1.4, 9.95) circle (1.2pt);
+    \node[anchor=east, font=\tiny] at (-0.05, 9.85) {2};
+    \node[anchor=east, font=\tiny] at (1.35, 9.85) {4};
+
+    \draw (0.0, 9.95) -- (0.0, 9.45);
+    \draw (1.4, 9.95) -- (1.4, 9.45);
+
+    % Fuente LOGO!Power 6EP3332
+    \node[draw=black!85, fill=gray!8, rounded corners=2pt, minimum width=2.4cm,
+          minimum height=1.65cm, align=center, font=\tiny] (psu) at (0.7, 8.62) {
+        \textbf{\scriptsize LOGO!Power}\\[1pt]
+        \texttt{6EP3332}\\[1pt]
+        $\SI{230}{\V}_{\text{AC}} \rightarrow \SI{24}{\V}_{\text{DC}}$\\
+        \SI{2.5}{\A}
+    };
+    \node[anchor=north, font=\tiny\bfseries] at (0.0, 9.44) {L};
+    \node[anchor=north, font=\tiny\bfseries] at (1.4, 9.44) {N};
+    \node[anchor=south, font=\tiny\bfseries, color=red!75!black] at (0.0, 7.81) {+};
+    \node[anchor=south, font=\tiny\bfseries, color=blue!75!black] at (1.4, 7.81) {--};
+
+    % Bus +24 VDC (y=11.0 desde x=2.5 hasta 18.0, alimentado desde psu+)
+    \draw[red!75!black, line width=1.0pt] (0.0, 7.80) -- (0.0, 7.45) -- (2.5, 7.45) -- (2.5, 11.0) -- (18.0, 11.0);
+    \node[anchor=west, font=\footnotesize\bfseries, color=red!75!black] at (18.05, 11.0) {$+\SI{24}{\V}_{\text{DC}}$};
+
+    % Bus 0 V / M (y=0.6 desde x=1.4 hasta 18.0)
+    \draw[blue!75!black, line width=1.0pt] (1.4, 7.80) -- (1.4, 0.6) -- (18.0, 0.6);
+    \node[anchor=west, font=\footnotesize\bfseries, color=blue!75!black] at (18.05, 0.6) {$\SI{0}{\V}$ (M)};
+
+    % =========================================================
+    % 2. ENTRADAS DIGITALES I1..I6 (Ramas verticales desde y=11.0 a y=6.8)
+    % =========================================================
+    % Posiciones X: I1=4.2, I2=6.6, I3=9.0, I4=11.4, I5=13.8, I6=16.2
+
+    % --- I1: -S1 Marcha (NA 13-14) ---
+    \def\xIa{4.2}
+    \fill[red!75!black] (\xIa, 11.0) circle (1.4pt);
+    \draw (\xIa, 11.0) -- (\xIa, 9.8);
+    \fill (\xIa, 9.8) circle (1.1pt) node[anchor=south east, font=\tiny] {13};
+    \draw[line width=0.9pt] (\xIa, 8.9) -- (\xIa-0.30, 9.75);
+    % Símbolo pulsador manual
+    \draw[dashed, line width=0.5pt] (\xIa-0.16, 9.33) -- (\xIa-0.55, 9.33);
+    \draw (\xIa-0.55, 9.48) -- (\xIa-0.55, 9.18);
+    \fill (\xIa, 8.9) circle (1.1pt) node[anchor=north east, font=\tiny] {14};
+    \draw (\xIa, 8.9) -- (\xIa, 6.8);
+    \node[anchor=west, font=\tiny, align=left] at (\xIa+0.12, 9.35)
+        {\textbf{-S1}\\Marcha\\(NA)};
+
+    % --- I2: -S2 Parada (NC 11-12) ---
+    \def\xIb{6.6}
+    \fill[red!75!black] (\xIb, 11.0) circle (1.4pt);
+    \draw (\xIb, 11.0) -- (\xIb, 9.8);
+    \fill (\xIb, 9.8) circle (1.1pt) node[anchor=south east, font=\tiny] {11};
+    \draw (\xIb, 9.8) -- (\xIb+0.18, 9.8);
+    \draw[line width=0.9pt] (\xIb, 8.9) -- (\xIb+0.14, 9.86);
+    \draw[dashed, line width=0.5pt] (\xIb+0.08, 9.35) -- (\xIb-0.45, 9.35);
+    \draw (\xIb-0.45, 9.50) -- (\xIb-0.45, 9.20);
+    \fill (\xIb, 8.9) circle (1.1pt) node[anchor=north east, font=\tiny] {12};
+    \draw (\xIb, 8.9) -- (\xIb, 6.8);
+    \node[anchor=west, font=\tiny, align=left] at (\xIb+0.20, 9.35)
+        {\textbf{-S2}\\Parada\\(NC)};
+
+    % --- I3: -S0 Parada de Emergencia (NC 11-12, Seta) ---
+    \def\xIc{9.0}
+    \fill[red!75!black] (\xIc, 11.0) circle (1.4pt);
+    \draw (\xIc, 11.0) -- (\xIc, 9.8);
+    \fill (\xIc, 9.8) circle (1.1pt) node[anchor=south east, font=\tiny] {11};
+    \draw (\xIc, 9.8) -- (\xIc+0.18, 9.8);
+    \draw[line width=0.9pt] (\xIc, 8.9) -- (\xIc+0.14, 9.86);
+    % Símbolo golpe de puño / seta
+    \draw[dashed, line width=0.5pt] (\xIc+0.08, 9.35) -- (\xIc-0.42, 9.35);
+    \draw[fill=red!30] (\xIc-0.42, 9.15) arc[start angle=270, end angle=90, radius=0.20] -- cycle;
+    \fill (\xIc, 8.9) circle (1.1pt) node[anchor=north east, font=\tiny] {12};
+    \draw (\xIc, 8.9) -- (\xIc, 6.8);
+    \node[anchor=west, font=\tiny, align=left] at (\xIc+0.20, 9.35)
+        {\textbf{-S0}\\E-Stop\\(NC)};
+
+    % --- I4: -QM1 Auxiliar Disparo 3RV2921-1M (NC 65-66) ---
+    \def\xId{11.4}
+    \fill[red!75!black] (\xId, 11.0) circle (1.4pt);
+    \draw (\xId, 11.0) -- (\xId, 9.8);
+    \fill (\xId, 9.8) circle (1.1pt) node[anchor=south east, font=\tiny] {65};
+    \draw (\xId, 9.8) -- (\xId+0.18, 9.8);
+    \draw[line width=0.9pt] (\xId, 8.9) -- (\xId+0.14, 9.86);
+    \draw[dashed, line width=0.5pt] (\xId+0.08, 9.35) -- (\xId-0.42, 9.35);
+    \draw (\xId-0.42, 9.52) -- (\xId-0.42, 9.18);
+    \fill (\xId, 8.9) circle (1.1pt) node[anchor=north east, font=\tiny] {66};
+    \draw (\xId, 8.9) -- (\xId, 6.8);
+    \node[anchor=west, font=\tiny, align=left] at (\xId+0.20, 9.35)
+        {\textbf{-QM1}\\Disparo\\{\tiny \texttt{3RV2921-1M}}\\(NC)};
+
+    % --- I5: -B1 Sensor Fotoeléctrico Entrada S1 (PNP 3 hilos) ---
+    \def\xIe{13.8}
+    \fill[red!75!black] (\xIe, 11.0) circle (1.4pt);
+    \draw[red!75!black] (\xIe, 11.0) -- (\xIe, 10.1);
+    \node[draw=black!80, fill=yellow!10, rounded corners=1.5pt, minimum width=1.0cm,
+          minimum height=0.85cm, align=center, font=\tiny] (b1) at (\xIe, 9.65) {
+        \textbf{-B1} ($S_1$)\\Fotoel.\\(PNP NA)
+    };
+    % Retorno 0V de alimentación de sensor -B1 hacia la derecha para no cruzar líneas
+    \draw[blue!75!black, dashed] (b1.east) -- (\xIe+0.78, 9.65) -- (\xIe+0.78, 7.75);
+    \fill[blue!75!black] (\xIe+0.78, 7.75) circle (1.1pt);
+    \node[anchor=north, font=\tiny, color=blue!75!black] at (\xIe+0.78, 7.72) {$\SI{0}{\V}$};
+    \draw (\xIe, 9.22) -- (\xIe, 6.8);
+    \node[anchor=west, font=\tiny] at (\xIe+0.06, 8.50) {Out};
+
+    % --- I6: -B2 Sensor Final de Carrera Salida S2 (NA 13-14) ---
+    \def\xIf{16.2}
+    \fill[red!75!black] (\xIf, 11.0) circle (1.4pt);
+    \draw (\xIf, 11.0) -- (\xIf, 9.8);
+    \fill (\xIf, 9.8) circle (1.1pt) node[anchor=south east, font=\tiny] {13};
+    \draw[line width=0.9pt] (\xIf, 8.9) -- (\xIf-0.30, 9.75);
+    % Símbolo rodillo fin de carrera
+    \draw[dashed, line width=0.5pt] (\xIf-0.16, 9.33) -- (\xIf-0.46, 9.33);
+    \draw (\xIf-0.55, 9.33) circle (0.09cm);
+    \fill (\xIf, 8.9) circle (1.1pt) node[anchor=north east, font=\tiny] {14};
+    \draw (\xIf, 8.9) -- (\xIf, 6.8);
+    \node[anchor=west, font=\tiny, align=left] at (\xIf+0.12, 9.35)
+        {\textbf{-B2} ($S_2$)\\Fin Carr.\\(NA)};
+
+    % =========================================================
+    % 3. BLOQUE PLC SIEMENS LOGO! 24CE (y=4.4 a y=6.8, x=2.8 a x=17.5)
+    % =========================================================
+    \draw[draw=blue!80!black, fill=blue!5, rounded corners=3pt, line width=1.0pt]
+        (2.8, 4.4) rectangle (17.5, 6.8);
+
+    % Alimentación al módulo LOGO! (L+, M)
+    \fill[red!75!black] (2.5, 6.35) circle (1.4pt);
+    \draw[red!75!black] (2.5, 6.35) -- (2.8, 6.35);
+    \node[anchor=west, font=\tiny\bfseries, color=red!75!black] at (2.85, 6.35) {L+ ($+\SI{24}{\V}$)};
+
+    \fill[blue!75!black] (1.4, 4.90) circle (1.4pt);
+    \draw[blue!75!black] (1.4, 4.90) -- (2.8, 4.90);
+    \node[anchor=west, font=\tiny\bfseries, color=blue!75!black] at (2.85, 4.90) {M ($\SI{0}{\V}$)};
+
+    % Bornes de entrada en parte superior del bloque LOGO!
+    \foreach \x/\lbl in {\xIa/I1, \xIb/I2, \xIc/I3, \xId/I4, \xIe/I5, \xIf/I6} {
+        \fill (\x, 6.8) circle (1.3pt);
+        \node[anchor=north, font=\scriptsize\bfseries, color=blue!85!black] at (\x, 6.72) {\lbl};
+    }
+    \node[anchor=north, font=\tiny, color=gray!80!black] at (17.0, 6.72) {I7, I8: Res.};
+
+    % Título interno del LOGO!
+    \node[align=center, font=\footnotesize\bfseries, color=blue!85!black] at (10.3, 5.75)
+        {Siemens LOGO! 24CE (\texttt{6ED1052-1CC08-0BA2}) --- 8\,DI / 4\,DO Transistor (\SI{0.3}{\A})};
+    \node[align=center, font=\tiny, color=black!80] at (10.3, 5.25)
+        {Programa FBD: Enclavamiento RS (flanco I1) $\cdot$ Evacuación TOF (\SI{2.0}{\s}) $\cdot$ Atasco TON (\SI{5.0}{\s}) $\cdot$ Servidor S7 TCP/102};
+
+    % =========================================================
+    % 4. SALIDAS DIGITALES Q1..Q4 (y=4.4 hacia bus 0V y=0.6)
+    % =========================================================
+    % Posiciones X: Q1=4.8, Q2=9.6, Q3=12.8, Q4=15.8
+    \def\xQa{4.8}
+    \def\xQb{9.6}
+    \def\xQc{12.8}
+    \def\xQd{15.8}
+
+    \foreach \x/\lbl in {\xQa/Q1, \xQb/Q2, \xQc/Q3, \xQd/Q4} {
+        \fill (\x, 4.4) circle (1.3pt);
+        \node[anchor=south, font=\scriptsize\bfseries, color=blue!85!black] at (\x, 4.46) {\lbl};
+    }
+
+    % --- Q1: Bobina -KM1 + Diodo Volante -D1 (3RT2916-1DG00) ---
+    \draw (\xQa, 4.4) -- (\xQa, 3.35);
+    \fill (\xQa, 3.35) circle (1.3pt);
+    % Rectángulo de bobina IEC
+    \draw[fill=teal!10, line width=0.9pt] (\xQa-0.45, 2.75) rectangle (\xQa+0.45, 1.95);
+    \node[font=\scriptsize\bfseries] at (\xQa, 2.35) {-KM1};
+    \node[anchor=south east, font=\tiny] at (\xQa-0.05, 2.78) {A1};
+    \node[anchor=north east, font=\tiny] at (\xQa-0.05, 1.92) {A2};
+    \draw (\xQa, 2.75) -- (\xQa, 3.35);
+    \draw (\xQa, 1.95) -- (\xQa, 0.6);
+    \fill (\xQa, 1.35) circle (1.3pt);
+    \fill[blue!75!black] (\xQa, 0.6) circle (1.4pt);
+
+    % Rama paralela diodo volante -D1 (cátodo arriba hacia A1/+24V, ánodo abajo hacia A2/0V)
+    \draw (\xQa, 1.35) -- (\xQa+1.35, 1.35) to[diode, l={-D1}] (\xQa+1.35, 3.35) -- (\xQa, 3.35);
+    \node[anchor=west, font=\tiny, align=left] at (\xQa+1.65, 2.35)
+        {\texttt{3RT2916-1DG00}\\Supresor\\($\approx \SI{0.167}{\A} \leq \SI{0.3}{\A}$)};
+
+    % --- Q2: Baliza Verde -H1 (Marcha) ---
+    \draw (\xQb, 4.4) -- (\xQb, 2.80);
+    \draw[fill=green!18, line width=0.9pt] (\xQb, 2.35) circle (0.45cm);
+    \draw (\xQb-0.318, 2.032) -- (\xQb+0.318, 2.668);
+    \draw (\xQb-0.318, 2.668) -- (\xQb+0.318, 2.032);
+    \node[anchor=east, font=\tiny] at (\xQb-0.05, 2.85) {X1};
+    \node[anchor=east, font=\tiny] at (\xQb-0.05, 1.82) {X2};
+    \draw (\xQb, 1.90) -- (\xQb, 0.6);
+    \fill[blue!75!black] (\xQb, 0.6) circle (1.4pt);
+    \node[anchor=west, font=\tiny, align=left] at (\xQb+0.55, 2.35)
+        {\textbf{-H1}\\Baliza Verde\\(Marcha)};
+
+    % --- Q3: Baliza Roja -H2 (Falla / Alarma) ---
+    \draw (\xQc, 4.4) -- (\xQc, 2.80);
+    \draw[fill=red!18, line width=0.9pt] (\xQc, 2.35) circle (0.45cm);
+    \draw (\xQc-0.318, 2.032) -- (\xQc+0.318, 2.668);
+    \draw (\xQc-0.318, 2.668) -- (\xQc+0.318, 2.032);
+    \node[anchor=east, font=\tiny] at (\xQc-0.05, 2.85) {X1};
+    \node[anchor=east, font=\tiny] at (\xQc-0.05, 1.82) {X2};
+    \draw (\xQc, 1.90) -- (\xQc, 0.6);
+    \fill[blue!75!black] (\xQc, 0.6) circle (1.4pt);
+    \node[anchor=west, font=\tiny, align=left] at (\xQc+0.55, 2.35)
+        {\textbf{-H2}\\Baliza Roja\\(Falla/Alarma)};
+
+    % --- Q4: Bocina Acústica -H3 (Bloqueo) ---
+    \draw (\xQd, 4.4) -- (\xQd, 2.75);
+    % Símbolo IEC bocina / señalizador acústico
+    \draw[fill=orange!15, line width=0.9pt]
+        (\xQd-0.35, 2.75) -- (\xQd+0.35, 2.75) -- (\xQd+0.35, 1.95) -- (\xQd-0.35, 1.95) -- cycle;
+    \draw[fill=orange!25] (\xQd+0.35, 2.55) -- (\xQd+0.68, 2.78) -- (\xQd+0.68, 1.92) -- (\xQd+0.35, 2.15) -- cycle;
+    \node[font=\tiny\bfseries] at (\xQd, 2.35) {-H3};
+    \node[anchor=east, font=\tiny] at (\xQd-0.05, 2.85) {X1};
+    \node[anchor=east, font=\tiny] at (\xQd-0.05, 1.82) {X2};
+    \draw (\xQd, 1.95) -- (\xQd, 0.6);
+    \fill[blue!75!black] (\xQd, 0.6) circle (1.4pt);
+    \node[anchor=west, font=\tiny, align=left] at (\xQd+0.78, 2.35)
+        {\textbf{-H3}\\Bocina\\(Bloqueo)};
+
+\end{circuitikz}%
+}
+\caption{Esquema eléctrico de mando en $\SI{24}{\V}_{\text{DC}}$ e interfaz de entradas (\texttt{I1--I6}) y salidas a transistor (\texttt{Q1--Q4}) del PLC Siemens LOGO!~24CE, incluyendo diodo volante \texttt{-D1} en paralelo con la bobina \texttt{-KM1}.}
+\label{fig:esquema_comando}
+\end{figure*}
+
+\subsection{Asignación de Bornes, Etiquetas y Vinculación en CADe\_SIMU}
+
+Para asegurar la coherencia funcional durante la simulación en CADe\_SIMU, todo elemento de mando vinculado mecánicamente con la potencia comparte exactamente la misma etiqueta alfanumérica. La Tabla~\ref{tab:bornes_cadesimu} resume la asignación completa de bornes normalizados, referencia comercial, canal del PLC y rótulo empleado en el simulador.
+
+\begin{table*}[htbp]
+\centering
+\caption{Asignación de Bornes Normalizados, Etiquetas en CADe\_SIMU y Canal de Interfaz LOGO!~24CE}
+\label{tab:bornes_cadesimu}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+\textbf{IEC 81346} & \textbf{Componente / Función} & \textbf{Referencia Siemens} & \textbf{Bornes Potencia} & \textbf{Bornes Mando / Aux.} & \textbf{Etiq. CADe\_SIMU} & \textbf{Canal LOGO!} \\
+\midrule
+\texttt{-QM1} & Guardamotor (\SI{6.6}{\A}, \SI{100}{\kA}) & \texttt{3RV2011-1HA10} & \texttt{1/L1-2/T1}, \texttt{3/L2-4/T2}, \texttt{5/L3-6/T3} & \texttt{65-66} (NC, \texttt{3RV2921-1M}) & \texttt{QM1} & \texttt{I4} (NC) \\
+\texttt{-KM1} & Contactor AC-3 (\SI{9}{\A}, $\SI{24}{\V}_{\text{DC}}$) & \texttt{3RT2016-1BB41} & \texttt{1/L1-2/T1}, \texttt{3/L2-4/T2}, \texttt{5/L3-6/T3} & \texttt{A1-A2} (bobina) & \texttt{KM1} & \texttt{Q1} \\
+\texttt{-D1}  & Diodo volante supresor & \texttt{3RT2916-1DG00} & --- & \texttt{K} a \texttt{A1}, \texttt{A} a \texttt{A2} & \texttt{D1} & Paralelo \texttt{Q1} \\
+\texttt{-M1}  & Motor trifásico \SI{3.0}{\kW}, \SI{380}{\V} & Estándar 4 polos & \texttt{U1}, \texttt{V1}, \texttt{W1}, \texttt{PE} & --- & \texttt{M1} & --- \\
+\texttt{-F1}  & PIA bipolar comando (\SI{2}{\A} C) & \texttt{5SY4202-7} & --- & \texttt{1-2}, \texttt{3-4} & \texttt{F1} & Aguas arriba PSU \\
+\texttt{-G1}  & Fuente $\SI{230}{\V}_{\text{AC}}/\SI{24}{\V}_{\text{DC}}$ (\SI{2.5}{\A}) & \texttt{6EP3332} & --- & \texttt{L, N} / \texttt{+, -} & \texttt{+24V}, \texttt{0V} & Alim. \texttt{L+}, \texttt{M} \\
+\texttt{-S1}  & Pulsador Marcha Local & \texttt{3SU1} (NA) & --- & \texttt{13-14} (NA) & \texttt{S1} & \texttt{I1} (NA) \\
+\texttt{-S2}  & Pulsador Parada Local & \texttt{3SU1} (NC) & --- & \texttt{11-12} (NC) & \texttt{S2} & \texttt{I2} (NC) \\
+\texttt{-S0}  & Parada de Emergencia (seta) & \texttt{3SU1} (NC reten.) & --- & \texttt{11-12} (NC) & \texttt{S0} & \texttt{I3} (NC) \\
+\texttt{-B1}  & Sensor Fotoeléctrico Entrada & PNP 3 hilos & --- & \texttt{+}, \texttt{-}, \texttt{Out (NO)} & \texttt{B1} & \texttt{I5} (NA) \\
+\texttt{-B2}  & Fin de Carrera Salida & Mecánico NA & --- & \texttt{13-14} (NA) & \texttt{B2} & \texttt{I6} (NA) \\
+\texttt{-H1}  & Baliza Verde (Marcha) & Piloto $\SI{24}{\V}_{\text{DC}}$ & --- & \texttt{X1-X2} & \texttt{H1} & \texttt{Q2} \\
+\texttt{-H2}  & Baliza Roja (Falla/Alarma) & Piloto $\SI{24}{\V}_{\text{DC}}$ & --- & \texttt{X1-X2} & \texttt{H2} & \texttt{Q3} \\
+\texttt{-H3}  & Bocina Acústica (Bloqueo) & Zumbador $\SI{24}{\V}_{\text{DC}}$ & --- & \texttt{X1-X2} & \texttt{H3} & \texttt{Q4} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\subsection{Protocolo de Ensayos en Simulación CADe\_SIMU}
+
+Siguiendo la guía operativa de la Fase~2 (\texttt{fase2\_cadesimu/guia\_armado\_cadesimu.md}), se definen cinco ensayos de validación funcional sobre el simulador eléctrico:
+
+\begin{enumerate}[leftmargin=*, noitemsep]
+    \item \textbf{Arranque normal:} Con \texttt{-F1} y \texttt{-QM1} cerrados y \texttt{-S0}/\texttt{-S2} en reposo (NC), al pulsar \texttt{-S1} se energiza \texttt{-KM1}, cierran sus contactos principales, gira \texttt{-M1} y se enciende la baliza verde \texttt{-H1}.
+    \item \textbf{Parada normal:} Al accionar \texttt{-S2}, se desenergiza \texttt{-KM1} (en forma inmediata en mando cableado, o tras el retardo de evacuación de \SI{2.0}{\s} en el programa LOGO! de la Fase~3), deteniendo \texttt{-M1} y apagando \texttt{-H1} sin activar alarma.
+    \item \textbf{Parada de emergencia:} Al accionar la seta \texttt{-S0}, la apertura en \texttt{I3} corta instantáneamente \texttt{-KM1} y detiene \texttt{-M1}, encendiendo la baliza roja \texttt{-H2}.
+    \item \textbf{Disparo manual de \texttt{-QM1} (falla térmica/magnética):} Al disparar \texttt{-QM1} en marcha, se abren simultáneamente sus polos principales de potencia y el contacto auxiliar \texttt{65-66} en \texttt{I4}, desenergizando \texttt{-KM1} y señalizando falla en \texttt{-H2}.
+    \item \textbf{Inhibición de rearranque con falla activa:} Con \texttt{-QM1} disparado o \texttt{-S0} enclavado, la pulsación de \texttt{-S1} no energiza \texttt{-KM1}; asimismo, al rearmar la falla manteniendo \texttt{-S1} accionado, el detector de flanco impide el arranque intempestivo hasta una nueva pulsación voluntaria.
+\end{enumerate}
+
+% =========================================================================
+% BLOQUE CONDICIONAL PARA CAPTURAS DE CADe_SIMU
+% Cuando Pedro genere los 4 PNG en fase2_cadesimu/capturas/, se insertarán
+% automáticamente al compilar desde informe/main.tex.
+% =========================================================================
+\IfFileExists{../fase2_cadesimu/capturas/01_reposo.png}{%
+\begin{figure*}[htbp]
+\centering
+\begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{../fase2_cadesimu/capturas/01_reposo.png}
+    \par\vspace{2pt}{\footnotesize (a) Estado de reposo (\texttt{-QM1} cerrado, \texttt{-M1} detenido).}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{../fase2_cadesimu/capturas/02_marcha.png}
+    \par\vspace{2pt}{\footnotesize (b) Marcha normal (\texttt{-KM1} energizado, \texttt{-M1} girando, \texttt{-H1} verde).}
+\end{minipage}\\[6pt]
+\begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{../fase2_cadesimu/capturas/03_emergencia.png}
+    \par\vspace{2pt}{\footnotesize (c) Parada de emergencia \texttt{-S0} activada (\texttt{-H2} roja).}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{../fase2_cadesimu/capturas/04_disparo_qm1.png}
+    \par\vspace{2pt}{\footnotesize (d) Disparo de \texttt{-QM1} (\texttt{65-66} abierto, corte en mando y potencia).}
+\end{minipage}
+\caption{Capturas de validación eléctrica en CADe\_SIMU v3.0 para los cuatro estados operativos principales del accionamiento.}
+\label{fig:capturas_cadesimu}
+\end{figure*}
+}{%
+% Bloque de respaldo informativo mientras no existan las capturas PNG:
+% Para forzar manualmente el bloque superior, asegure la presencia de:
+%   ../fase2_cadesimu/capturas/01_reposo.png
+%   ../fase2_cadesimu/capturas/02_marcha.png
+%   ../fase2_cadesimu/capturas/03_emergencia.png
+%   ../fase2_cadesimu/capturas/04_disparo_qm1.png
+\begin{center}
+\fbox{\parbox{0.94\columnwidth}{\footnotesize\textit{Nota de compilación:} Las capturas de simulación en CADe\_SIMU (\texttt{01\_reposo.png}, \texttt{02\_marcha.png}, \texttt{03\_emergencia.png}, \texttt{04\_disparo\_qm1.png}) se incorporarán automáticamente en este punto en cuanto sean guardadas en \texttt{fase2\_cadesimu/capturas/}.}}
+\end{center}
+}

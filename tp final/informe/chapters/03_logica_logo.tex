@@ -1,0 +1,222 @@
+% Capítulo 3: Lógica FBD para Siemens LOGO! 24CE
+% Requiere en main.tex: siunitx, booktabs, tikz con librerías arrows.meta, positioning, shapes.geometric, calc, babel, fit
+
+\section{Lógica de Control FBD en Siemens LOGO! 24CE}
+
+El automatismo de control, supervisión y protección lógica del accionamiento se implementa en \textbf{Siemens LOGO! Soft Comfort} mediante Diagrama de Bloques Funcionales (\textbf{FBD}) para el autómata \textbf{LOGO! 24CE} (\texttt{6ED1052-1CC08-0BA2}, $8\mathrm{\,DI} / 4\mathrm{\,DO}$ a transistor de $24\V_{\text{DC}}$). La arquitectura programada garantiza el cumplimiento simultáneo de la seguridad funcional de la máquina, la evacuación controlada en parada normal y la exposición de telemetría en memoria variable (\textit{VM}) para la co-simulación con Factory I/O.
+
+\subsection{Criterio de Seguridad Positiva, Mapa de E/S y Memoria VM}
+
+Todas las señales de detención y protección se cablean bajo el principio de \textbf{seguridad positiva (\textit{fail-safe})}: los contactos normalmente cerrados (NC) mantienen un nivel lógico alto ($1$) en condición normal y caen a $0$ ante pulsación, disparo o rotura de conductor. De este modo, una pérdida de alimentación en el lazo de comando o un corte de cable detiene el motor de forma intrínsecamente segura.
+
+En particular, la entrada $I_4$ recibe el contacto auxiliar señalizador de disparo $65-66$ (NC) del bloque \textbf{Siemens SIRIUS 3RV2921-1M} montado sobre el guardamotor $-\text{QM}_1$, diferenciando inequívocamente un disparo térmico o magnético respecto de una apertura manual voluntaria. Para habilitar la co-simulación Ethernet S7 con Factory I/O (Opción A) y la supervisión vía servidor HTTP integrado, la Tabla~\ref{tab_io_vm_logo} establece la correspondencia completa entre bornes físicos, marcas de red ($NI/NQ$) y direcciones de memoria variable ($V/\text{VW}$).
+
+\begin{table*}[t]
+\centering
+\caption{Asignación de Entradas/Salidas Digitales, Marcas de Red y Memoria Variable (VM) del LOGO! 24CE}
+\label{tab_io_vm_logo}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{@{}lclcll@{}}
+\toprule
+\textbf{Variable de Proceso} & \textbf{Borne} & \textbf{Tipo} & \textbf{Marca Red} & \textbf{Dirección VM} & \textbf{Lógica y Función en el Automatismo} \\ \midrule
+Pulsador Marcha Local (\textit{Start}) & $I_1$ & DI (NA) & $NI_1$ & \texttt{V0.0} (Bit) & Flanco ascendente ($0\to 1$) solicita inicio de marcha \\
+Pulsador Parada Normal (\textit{Stop}) & $I_2$ & DI (NC) & $NI_2$ & \texttt{V0.1} (Bit) & $1$: reposo; $0$: parada normal con evacuación ($2{,}0\s$) \\
+Parada de Emergencia (\textit{E-Stop}) & $I_3$ & DI (NC) & $NI_3$ & \texttt{V0.2} (Bit) & $1$: normal; $0$: corte instantáneo y alarma crítica \\
+Auxiliar Disparo Guardamotor $-\text{QM}_1$ & $I_4$ & DI (NC) & $NI_4$ & \texttt{V0.3} (Bit) & $1$: normal; $0$: corte instantáneo por disparo de $-\text{QM}_1$ \\
+Sensor Fotoeléctrico Entrada ($S_1$) & $I_5$ & DI (NA) & $NI_5$ & \texttt{V0.4} (Bit) & $1$: arribo de pieza a cinta (conteo de ingreso) \\
+Sensor Fin de Carrera Salida ($S_2$) & $I_6$ & DI (NA) & $NI_6$ & \texttt{V0.5} (Bit) & $1$: pieza en descarga (conteo y atasco si $\ge \SI{5,0}{\second}$) \\
+Reset Remoto Contadores (opcional) & --- & Red & $NI_7$ & \texttt{V0.6} (Bit) & $1$: reinicia acumuladores de piezas ($B_{023}, B_{026}$) \\ \midrule
+Bobina Contactor $-\text{KM}_1$ & $Q_1$ & DO & $NQ_1$ & \texttt{V1.0} (Bit) & Energiza motor trifásico $M_1$ ($24\V_{\text{DC}}$, $\le 0{,}3\A$) \\
+Baliza Verde ($-\text{H}_1$) & $Q_2$ & DO & $NQ_2$ & \texttt{V1.1} (Bit) & Señalización luminosa de cinta operando \\
+Baliza Roja ($-\text{H}_2$) & $Q_3$ & DO & $NQ_3$ & \texttt{V1.2} (Bit) & Alerta fija ante $I_3=0$, $I_4=0$ o bloqueo en $S_2$ \\
+Bocina Acústica ($-\text{H}_3$) & $Q_4$ & DO & $NQ_4$ & \texttt{V1.3} (Bit) & Pulso asincrónico $\SI{0,5}{\second}$ ON / $\SI{0,5}{\second}$ OFF ante falla/bloqueo \\ \midrule
+Piezas Evacuadas ($B_{023}.\text{Cnt}$) & Interno & Word & --- & \texttt{VW2} (Int16) & Flancos ascendentes de $S_2$ con $Q_1=1$ \\
+Piezas Ingresadas ($B_{026}.\text{Cnt}$) & Interno & Word & --- & \texttt{VW4} (Int16) & Flancos ascendentes de $S_1$ con $Q_1=1$ \\
+Horas de Operación ($B_{027}.\text{OT}$) & Interno & Word & --- & \texttt{VW6} (Int16) & Horas acumuladas con $Q_1=1$ \\
+Minutos Residuales ($B_{027}.\text{MN}$) & Interno & Word & --- & \texttt{VW8} (Int16) & Minutos parciales del horómetro ($0$--$59$) \\
+Código de Estado del Sistema & Interno & Word & --- & \texttt{VW10} (Int16) & $0$: Parada, $1$: Marcha, $2$: Bloqueo, $3$: $-\text{QM}_1$, $4$: Emergencia \\ \bottomrule
+\end{tabular}
+}
+\end{table*}
+
+\subsection{Arquitectura de Bloques Funcionales FBD}
+
+El programa FBD completo se estructura en $32$ bloques funcionales numerados correlativamente ($B_{001}$ a $B_{032}$) e ilustrados en la Fig.~\ref{fig_arquitectura_fbd}, garantizando ausencia de lazos algebraicos directos mediante la marca interna $M_1$ (copia de $Q_1$). Los mecanismos de control críticos son:
+
+\begin{enumerate}[leftmargin=*, noitemsep]
+    \item \textbf{Habilitación Integral de Seguridad ($B_{001}, B_{011}, B_{012}$):} La señal $\text{Seg\_OK} = I_3 \land I_4 \land \neg B_{010}$ valida en todo instante que no exista parada de emergencia ($I_3=1$), disparo del guardamotor ($I_4=1$) ni estado de bloqueo enclavado ($B_{010}=0$).
+    \item \textbf{Inhibición de Rearme Automático ($B_{002}, B_{013}$):} El bloque \texttt{AND (flanco)} ($B_{002}$) procesa \emph{exclusivamente} la entrada $I_1$ antes de combinarse en la compuerta $B_{013}$ con $I_2$, $\text{Seg\_OK}$ y $\neg I_6$. Si el pulsador $I_1$ quedara trabado en $1$ mientras se libera $I_3$ o se repone $-\text{QM}_1$ ($I_4$), la salida de $B_{002}$ permanece en $0$ e impide todo arranque intempestivo.
+    \item \textbf{Marcha Sostenida y Evacuación Temporizada ($B_{016}\text{--}B_{019}$):} El biestable RS con prioridad al Reset ($B_{016}$) se enclava en el flanco de arranque y se resetea ante parada normal ($I_2=0$) o pérdida de seguridad ($B_{014}=1$). A su salida, el temporizador con retardo a la desconexión \texttt{TOF} ($B_{017}$, $T_{\text{off}} = \SI{2,0}{\second}$) prolonga la marcha $2{,}0\s$ tras pulsar \textit{Stop} para evacuar piezas remanentes sobre la cinta. Sin embargo, el biestable auxiliar $B_{018}$ y la compuerta \texttt{AND} final ($B_{019}$) actúan \emph{aguas abajo} del \texttt{TOF}, cortando $Q_1$ instantáneamente ante $I_3=0$, $I_4=0$ o bloqueo, e impidiendo el reenganche durante el remanente del \texttt{TOF} si la falla se liberara antes de $2{,}0\s$.
+    \item \textbf{Detección de Bloqueo / Atasco en Descarga ($B_{005}\text{--}B_{010}$):} Cuando la cinta opera ($M_1=1$) y $S_2$ ($I_6$) permanece obstruido en forma continua durante $T_{\text{jam}} = \SI{5,0}{\second}$, el temporizador \texttt{TON} ($B_{006}$) enclava el relé de bloqueo $B_{010}$. Esto corta $Q_1$ en el acto, enciende la baliza roja $Q_3$ y habilita el generador de impulsos asincrónico $B_{020}$ ($T_H = \SI{0,5}{\second}$, $T_L = \SI{0,5}{\second}$) sobre la bocina $Q_4$. Despejar $S_2$ no reanuda la cinta: el reset de $B_{010}$ exige $I_6=0$ combinado con una acción manual voluntaria ($I_2=0$ o nuevo flanco válido de $I_1$).
+\end{enumerate}
+
+\begin{figure*}[t]
+\centering
+\resizebox{0.96\textwidth}{!}{
+\begin{tikzpicture}[
+    font=\sffamily\scriptsize,
+    blk/.style={rectangle, draw=black!80, fill=blue!5, rounded corners=2pt, minimum width=1.85cm, minimum height=0.82cm, align=center, line width=0.65pt},
+    tmr/.style={rectangle, draw=teal!80!black, fill=teal!7, rounded corners=2pt, minimum width=2.05cm, minimum height=0.88cm, align=center, line width=0.7pt},
+    rsblk/.style={rectangle, draw=orange!80!black, fill=orange!8, rounded corners=2pt, minimum width=2.0cm, minimum height=0.92cm, align=center, line width=0.75pt},
+    iobox/.style={rectangle, draw=gray!80!black, fill=gray!10, rounded corners=2pt, minimum width=1.35cm, minimum height=0.52cm, align=center, font=\sffamily\scriptsize\bfseries},
+    outbox/.style={rectangle, draw=red!75!black, fill=red!6, rounded corners=2pt, minimum width=1.65cm, minimum height=0.56cm, align=center, font=\sffamily\scriptsize\bfseries},
+    wire/.style={draw=black!80, line width=0.65pt, -{Stealth[length=4pt, width=3pt]}}
+]
+
+% Columna 1: Entradas
+\node[iobox] (I1) at (0, 5.2) {$I_1$ Start};
+\node[iobox] (I2) at (0, 3.8) {$I_2$ Stop NC};
+\node[iobox] (I3) at (0, 2.4) {$I_3$ E-Stop NC};
+\node[iobox] (I4) at (0, 1.2) {$I_4$ $-\text{QM}_1$ NC};
+\node[iobox] (I6) at (0, -0.4) {$I_6$ Sensor $S_2$};
+\node[iobox] (M1in) at (0, -1.7) {$M_1$ ($Q_1$)};
+
+% Columna 2: Acondicionamiento y detección
+\node[blk] (B002) at (2.8, 5.2) {\textbf{B002}\\AND ($\uparrow$ Flanco)};
+\node[blk] (B004) at (2.8, 3.8) {\textbf{B004}\\NOT ($Stop$)};
+\node[blk] (B001) at (2.8, 1.8) {\textbf{B001}\\AND ($I_3 \land I_4$)};
+\node[blk] (B003) at (2.8, 0.3) {\textbf{B003}\\NOT ($S_2=0$)};
+\node[blk] (B005) at (2.8, -1.1) {\textbf{B005}\\AND ($M_1 \land S_2$)};
+
+% Columna 3: Temporizador atasco + Seguridad integral
+\node[tmr] (B006) at (5.7, -1.1) {\textbf{B006 (TON)}\\Atasco $5{,}0\s$};
+\node[blk] (B009) at (5.7, 0.3) {\textbf{B009 / B008}\\Reset Bloqueo};
+\node[blk] (B012) at (5.7, 2.2) {\textbf{B012}\\AND ($\text{Seg\_OK}$)};
+\node[blk] (B013) at (5.7, 4.4) {\textbf{B013}\\AND (Set Marcha)};
+
+% Columna 4: Biestables RS
+\node[rsblk] (B010) at (8.6, -0.4) {\textbf{B010 (RS)}\\Latch Bloqueo};
+\node[blk] (B014) at (8.6, 1.5) {\textbf{B014}\\NOT ($\neg\text{Seg\_OK}$)};
+\node[blk] (B015) at (8.6, 3.1) {\textbf{B015}\\OR (Reset)};
+\node[rsblk] (B016) at (8.6, 4.6) {\textbf{B016 (RS)}\\Marcha (R prio.)};
+
+% Columna 5: Evacuación TOF y pulso bocina
+\node[tmr] (B017) at (11.6, 4.6) {\textbf{B017 (TOF)}\\Evac. $2{,}0\s$};
+\node[rsblk] (B018) at (11.6, 3.0) {\textbf{B018 (RS)}\\Permiso Evac.};
+\node[tmr] (B020) at (11.6, 0.6) {\textbf{B020 (Pulse)}\\$0{,}5\s$ ON / $0{,}5\s$ OFF};
+
+% Columna 6: Corte final y salidas
+\node[blk] (B019) at (14.4, 3.8) {\textbf{B019}\\AND (Corte Final)};
+\node[outbox] (Q1) at (17.2, 4.4) {$Q_1$ Cont. $-\text{KM}_1$};
+\node[outbox] (Q2) at (17.2, 3.3) {$Q_2$ Baliza Verde};
+\node[outbox] (Q3) at (17.2, 1.7) {$Q_3$ Baliza Roja};
+\node[outbox] (Q4) at (17.2, 0.6) {$Q_4$ Bocina};
+
+% Conexiones principales
+\draw[wire] (I1.east) -- (B002.west);
+\draw[wire] (I2.east) -- (B004.west);
+\draw[wire] (I3.east) -- ++(0.6,0) |- (B001.160);
+\draw[wire] (I4.east) -- ++(0.6,0) |- (B001.200);
+\draw[wire] (I6.east) -- ++(0.5,0) |- (B003.west);
+\draw[wire] (I6.east) -- ++(0.5,0) |- (B005.160);
+\draw[wire] (M1in.east) -- ++(0.5,0) |- (B005.200);
+
+\draw[wire] (B005.east) -- (B006.west);
+\draw[wire] (B006.east) -- ++(0.4,0) |- (B010.200) node[pos=0.8, above, font=\tiny] {S};
+\draw[wire] (B003.east) -- (B009.west);
+\draw[wire] (B009.east) -- ++(0.35,0) |- (B010.160) node[pos=0.8, above, font=\tiny] {R};
+
+\draw[wire] (B001.east) -- ++(0.35,0) |- (B012.200);
+\draw[wire] (B010.north) -- ++(0,0.28) -- (7.25, 0.34) |- (B012.220);
+\node[font=\tiny, fill=white, inner sep=1pt] at (7.25, 0.88) {$\neg$B010 (B011)};
+
+\draw[wire] (B002.east) -- ++(0.45,0) |- (B013.160);
+\draw[wire] (I2.east) -- ++(0.35,0) |- (B013.180);
+\draw[wire] (B012.north) |- (B013.200);
+\draw[wire] (B003.east) -- ++(0.3,0) |- (4.35, 3.35) |- (B013.220);
+
+\draw[wire] (B012.east) -- ++(0.4,0) |- (B014.west);
+\draw[wire] (B004.east) -- ++(1.8,0) |- (B015.160);
+\draw[wire] (B014.north) -- (B015.south);
+
+\draw[wire] (B013.east) -- ++(0.4,0) |- (B016.160) node[pos=0.75, above, font=\tiny] {S};
+\draw[wire] (B015.north) -- ++(0,0.18) -| (B016.south west) node[pos=0.8, left, font=\tiny] {R};
+
+\draw[wire] (B016.east) -- (B017.west);
+\draw[wire] (B016.east) -- ++(0.3,0) |- (B018.160) node[pos=0.8, above, font=\tiny] {S};
+\draw[wire] (B014.east) -- ++(0.5,0) |- (B018.200) node[pos=0.8, above, font=\tiny] {R};
+
+\draw[wire] (B017.east) -- ++(0.45,0) |- (B019.155);
+\draw[wire] (B018.east) -- ++(0.45,0) |- (B019.180);
+\draw[wire] (B012.east) -- ++(0.4,0) |- (12.85, 2.2) |- (B019.205);
+
+\draw[wire] (B019.east) -- ++(0.4,0) |- (Q1.west);
+\draw[wire] (B019.east) -- ++(0.4,0) |- (Q2.west);
+
+\draw[wire] (B014.east) -- ++(0.5,0) |- (Q3.west);
+\draw[wire] (B014.east) -- ++(0.5,0) |- (B020.west);
+\draw[wire] (B020.east) -- (Q4.west);
+
+\end{tikzpicture}
+}
+\caption{Arquitectura funcional FBD implementada en Siemens LOGO! 24CE ($B_{001}\text{--}B_{020}$). El corte final $B_{019}$ aguas abajo de $B_{017}$ (\texttt{TOF}) garantiza parada instantánea ante emergencia ($I_3$), guardamotor ($I_4$) o bloqueo ($B_{010}$), preservando la evacuación de $\SI{2,0}{\second}$ únicamente en parada normal ($I_2=0$).}
+\label{fig_arquitectura_fbd}
+\end{figure*}
+
+La dinámica completa entre los estados operativos del sistema se resume en la máquina de estados finitos de la Fig.~\ref{fig_maquina_estados}, donde las transiciones de falla crítica ($I_3=0$, $I_4=0$) poseen prioridad absoluta desde cualquier estado.
+
+\begin{figure}[H]
+\centering
+\resizebox{\columnwidth}{!}{
+\begin{tikzpicture}[
+    font=\sffamily\scriptsize,
+    st/.style={rectangle, draw=blue!75!black, fill=blue!6, rounded corners=4pt, minimum width=2.25cm, minimum height=0.72cm, align=center, line width=0.75pt},
+    fault/.style={rectangle, draw=red!80!black, fill=red!8, rounded corners=4pt, minimum width=2.35cm, minimum height=0.72cm, align=center, line width=0.75pt},
+    tr/.style={draw=black!80, line width=0.65pt, -{Stealth[length=4pt, width=3pt]}}
+]
+\node[st] (PAR) at (0, 3.0) {\textbf{PARADA}\\$Q_1=0, Q_3=0$};
+\node[st] (MAR) at (4.5, 3.0) {\textbf{MARCHA}\\$Q_1=1, Q_2=1$};
+\node[st, fill=teal!8, draw=teal!80!black] (EVA) at (4.5, 0.9) {\textbf{EVACUACIÓN}\\$Q_1=1$ ($\SI{2,0}{\second}$)};
+\node[fault] (BLO) at (0, 0.9) {\textbf{BLOQUEO}\\$Q_1=0, Q_3=1, Q_4\sim$};
+\node[fault] (EMG) at (2.25, -1.2) {\textbf{EMERGENCIA / $-\text{QM}_1$}\\$Q_1=0, Q_3=1, Q_4\sim$};
+
+\draw[tr] (PAR.east) -- node[above, font=\tiny] {$\uparrow I_1 \land \text{Seg\_OK} \land \neg S_2$} (MAR.west);
+\draw[tr] (MAR.south) -- node[right, font=\tiny] {$I_2=0$} (EVA.north);
+\draw[tr] (EVA.west) -- ++(-0.55,0) |- (PAR.south east);
+\node[font=\tiny, fill=white, inner sep=1pt] at (2.45, 1.45) {Fin $2{,}0\s$};
+\draw[tr] (MAR.south west) -- node[above, sloped, font=\tiny] {$S_2=1$ ($\ge 5\s$)} (BLO.north east);
+\draw[tr] (BLO.north) -- node[left, font=\tiny] {$\neg S_2 \land (I_2=0 \lor \uparrow I_1)$} (PAR.south);
+\draw[tr, red!75!black] (MAR.south east) -- ++(0.65,0) |- node[pos=0.75, below, font=\tiny, color=red!75!black] {$I_3=0 \lor I_4=0$} (EMG.east);
+\draw[tr, red!75!black] (EVA.south) -- node[right, font=\tiny, color=red!75!black] {$I_3=0 \lor I_4=0$} (EMG.north east);
+\draw[tr] (EMG.west) -| ($(PAR.west)+(-0.95,0)$) -- (PAR.west);
+\node[font=\tiny, align=center, fill=white, inner sep=1pt] at (-2.05, -0.35) {$I_3=1 \land I_4=1$\\[-1pt](sin autoarr.)};
+\end{tikzpicture}
+}
+\caption{Diagrama de estados del automatismo en LOGO! 24CE. Toda falla de seguridad corta $Q_1$ de forma inmediata y exige rearme manual voluntario tras restablecer el lazo.}
+\label{fig_maquina_estados}
+\end{figure}
+
+\subsection{Telemetría Interna y Validación Unitaria}
+
+Para diagnóstico local y supervisión remota vía servidor HTTP, los bloques $B_{021}\text{--}B_{027}$ contabilizan piezas evacuadas por flanco positivo de $S_2$ ($B_{023}$), piezas ingresadas por flanco de $S_1$ ($B_{026}$) y horas acumuladas de funcionamiento con $Q_1=1$ ($B_{027}$). Cinco bloques \texttt{Texto de aviso} ($B_{028}\text{--}B_{032}$) jerarquizados por prioridad muestran en el display LCD de $4 \times 16$ caracteres el estado vigente (\texttt{EMERGENCIA} [P10], \texttt{FALLA QM1} [P9], \texttt{BLOQUEO} [P8], \texttt{MARCHA} [P2] y \texttt{PARADA} [P1]), junto con ambos contadores y el horómetro.
+
+La lógica completa fue modelada fielmente en Python (\texttt{fase3\_logo/simulador\_logica\_logo.py}, paso discreto $\Delta t = \SI{0,05}{\second}$) y sometida a verificación automatizada mediante \texttt{pytest} (\texttt{fase3\_logo/test\_logica\_logo.py}), superando los $9$ casos críticos resumidos en la Tabla~\ref{tab_validacion_fbd} con un $100\%$ de aprobación.
+
+\begin{table}[H]
+\centering
+\caption{Resumen de Validación Unitaria de la Lógica FBD (\texttt{pytest})}
+\label{tab_validacion_fbd}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Caso de Prueba} & \textbf{Estímulo Aplicado} & \textbf{Resultado Verificado} \\ \midrule
+1. Arranque normal & Flanco $I_1$ ($I_2=I_3=I_4=1, S_2=0$) & $Q_1=1, Q_2=1$ sostenido tras soltar $I_1$ \\
+2. Parada + evacuación & Pulso $I_2=0$ con cinta en marcha & $Q_1=1$ exacto $\SI{2,00}{\second}$ ($40$ pasos), luego $Q_1=0$ \\
+3. Emergencia inmediata & $I_3=0$ durante marcha & $Q_1=0$ en el mismo ciclo; $Q_3=1, Q_4$ activo \\
+4. Disparo $-\text{QM}_1$ & $I_4=0$ durante marcha & $Q_1=0$ instantáneo; display \texttt{FALLA QM1} \\
+5. Emerg. en evacuación & $I_3=0$ a $\SI{0,25}{\second}$ de \texttt{TOF} y liberación & Corte inmediato sin reenganche en \texttt{TOF} \\
+6. Rearme con $I_1$ pegado & $I_1=1$ mantenido al liberar $I_3$ o $I_4$ & $Q_1=0$ permanente; exige soltar y repulsar $I_1$ \\
+7. Atasco en descarga & $S_2=1$ continuo $\ge \SI{5,00}{\second}$ ($100$ pasos) & Bloqueo $B_{010}=1$, $Q_1=0, Q_3=1$, $Q_4$ $\SI{0,5}{\second}$ ON/OFF \\
+8. Despeje y rearme & $S_2=0$ solo vs. $S_2=0$ + $I_2$ o nuevo $I_1$ & No autoarranca; rearma solo tras acción manual \\
+9. Telemetría y VM & $3$ piezas $S_1/S_2$ + $\SI{10,0}{\second}$ marcha & Contadores $=3$, horómetro $=\SI{10,0}{\second}$, mapa VM OK \\ \bottomrule
+\end{tabular}
+}
+\end{table}
+
+% Bloque preparado para incorporar capturas reales de simulación F9 en LOGO! Soft Comfort:
+% \begin{figure}[H]
+% \centering
+% \includegraphics[width=\columnwidth]{../fase3_logo/capturas/01_fbd_completo.png}
+% \caption{Diagrama FBD completo implementado en Siemens LOGO! Soft Comfort.}
+% \label{fig_captura_fbd}
+% \end{figure}

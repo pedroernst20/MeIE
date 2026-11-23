@@ -1,0 +1,8 @@
+etiqueta,multiplo_I_Ir,corriente_A,t_fria_s,t_caliente_s,descripcion
+In_nominal,1.0000,6.6200,nan,nan,Servicio nominal permanente
+1.05_Ir_no_disparo,1.0500,6.9510,nan,nan,Límite convencional de no disparo (>2 h)
+1.20_In_sobrecarga,1.2000,7.9440,591.1333,259.1586,Disparo térmico garantizado < 2 h
+1.50_Ir_clase10,1.5000,9.9300,231.4700,66.8897,Verificación Clase 10 (< 240 s)
+Ia_arranque_DOL,6.5000,43.0128,8.5158,1.8089,Arranque directo (6.5 * In = 43.0 A)
+7.20_Ir_clase10,7.2000,47.6640,6.9208,1.4668,Banda normativa Clase 10 (4 - 10 s)
+Irm_disparo_magnetico,15.7100,104.0000,0.0100,0.0100,Umbral disparo magnético fijo (13 * 8 A)

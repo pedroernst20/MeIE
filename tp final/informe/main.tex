@@ -1,0 +1,77 @@
+\documentclass{plantilla}
+
+\usepackage{siunitx}
+\sisetup{
+    output-decimal-marker={,},
+    detect-all
+}
+
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, shapes.misc, backgrounds, calc, babel, fit}
+
+\newcommand{\kA}{\,\mathrm{kA}}
+\newcommand{\kVA}{\,\mathrm{kVA}}
+\newcommand{\kVAr}{\,\mathrm{kVAr}}
+\newcommand{\Mbps}{\,\mathrm{Mbps}}
+
+\materia{Máquinas e Instalaciones Eléctricas}
+\comision{4R2}
+\titulo{Control, Protección y Co-Simulación de un Accionamiento Motriz Trifásico con Siemens LOGO! y Factory I/O}
+\autores{Valentino Rao (Legajo: 402308), Pedro Ernst (Legajo: 400624) \\ Docentes: Cátedra de Máquinas e Instalaciones Eléctricas \\ Departamento de Ingeniería Electrónica --- Facultad Regional Córdoba \\ Universidad Tecnológica Nacional}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Este informe técnico presenta el desarrollo integral de ingeniería de detalle, protecciones eléctricas, esquemas normalizados y lógica de control programable para el accionamiento motriz trifásico ($\SI{3.0}{\kilo\watt}$, $\SI{380}{\volt}$, $\SI{50}{\hertz}$) de una cinta transportadora de paquetes. El dimensionamiento del alimentador ($\SI{2.5}{\milli\metre\squared}$ Cu/PVC) y la coordinación Tipo~2 de aparamenta Siemens SIRIUS bajo reglamentación AEA 90364-7-771 e IEC 60947-4-1 adoptan una arquitectura optimizada de dos componentes (guardamotor \texttt{-QM1} y contactor \texttt{-KM1}, sin relé térmico redundante), enlazada con un autómata Siemens LOGO! 24CE mediante lógica de seguridad positiva (\textit{fail-safe}) en Diagrama de Bloques Funcionales (FBD). Se documentan los resultados de la memoria de cálculo, los esquemas eléctricos multifilares para CADe\_SIMU y la verificación unitaria exhaustiva de la lógica FBD previo a su vinculación con el gemelo digital 3D en Factory I/O.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Motor asincrónico trifásico, AEA 90364-7-771, Coordinación Tipo 2, Siemens SIRIUS, CADe\_SIMU, Siemens LOGO! 24CE, FBD, Factory I/O.
+\end{IEEEkeywords}
+
+\section{Introducción y Arquitectura del Sistema}
+\label{sec:introduccion}
+
+El presente documento consolida la ingeniería eléctrica y de automatización del proyecto integrador de la cátedra de \textbf{Máquinas e Instalaciones Eléctricas} \cite{propuestas_mie}, orientado al comando, protección y supervisión de una cinta transportadora accionada por un motor asincrónico trifásico jaula de ardilla de $\SI{3.0}{\kilo\watt}$ ($\SI{380}{\volt}$, $\SI{50}{\hertz}$).
+
+Respecto del anteproyecto preliminar, la ingeniería de detalle consolida los siguientes criterios normativos y constructivos:
+\begin{enumerate}[leftmargin=*, noitemsep]
+    \item \textbf{Arquitectura de Dos Componentes (Coordinación Tipo~2, IEC 60947-4-1):} La salida individual de fuerza motriz en el tablero seccional se implementa exclusivamente mediante un \textbf{guardamotor magnetotérmico} (\texttt{-QM1}, Siemens SIRIUS \texttt{3RV2011-1HA10}) y un \textbf{contactor AC-3} (\texttt{-KM1}, Siemens SIRIUS \texttt{3RT2016-1BB41}), suprimiendo el relé térmico bimetálico independiente por resultar funcionalmente redundante. La protección general de cabecera permanece aguas arriba en el tablero general de distribución.
+    \item \textbf{Designación Referencial IEC 81346:} El guardamotor se identifica como \texttt{-QM1} (en lugar de $Q_1$) para eliminar toda ambigüedad con la salida digital \texttt{Q1} del PLC Siemens LOGO!~24CE.
+    \item \textbf{Señalización Selectiva de Disparo:} Se especifica el bloque señalizador de disparo \texttt{3RV2921-1M} (bornes \texttt{65-66} NC hacia \texttt{I4} del PLC), que discrimina disparos por sobrecarga o cortocircuito frente a aperturas manuales.
+    \item \textbf{Integración Progresiva por Fases:} Los capítulos siguientes desarrollan la memoria de cálculo eléctrico y curvas de protección (Fase~1), los esquemas multifilares normalizados y guía de ensayo en CADe\_SIMU (Fase~2), y el programa FBD con simulación determinística y pruebas unitarias (Fase~3), dejando definida la interfaz de memoria variable (VM) para la co-simulación 3D en Factory I/O (Fase~4).
+\end{enumerate}
+
+\input{chapters/01_memoria_calculo}
+
+\input{chapters/02_esquemas_cadesimu}
+
+\input{chapters/03_logica_logo}
+
+\section{Co-Simulación 3D en Factory I/O (Fase 4 --- Pendiente)}
+\label{sec:fase4_factoryio}
+
+La integración final con el gemelo digital 3D en \textbf{Factory I/O} se encuentra asignada a la Fase~4 del proyecto (a cargo de Valentino Rao). Dicha etapa consumirá directamente la tabla de marcas de red ($NI_1\text{--}NI_7$, $NQ_1\text{--}NQ_4$) y direcciones de memoria variable (\texttt{V0.0}--\texttt{VW10}) definidas en la Sección~IV para enlazar la escena cinemática de la cinta transportadora, sus sensores fotoeléctricos y la botonera virtual con el servidor Ethernet S7 de LOGO! Soft Comfort (\texttt{127.0.0.1}, puerto TCP~\texttt{102}, TSAP~\texttt{02.00}), completando las pruebas de puesta en marcha virtual (\textit{Virtual Commissioning}) y telemetría web.
+
+\section{Conclusiones Parciales (Fases 1 a 3)}
+\label{sec:conclusiones}
+
+Las tres primeras fases del proyecto quedan verificadas cuantitativamente:
+\begin{itemize}[leftmargin=*, noitemsep]
+    \item El alimentador de $\SI{2.5}{\milli\metre\squared}$ Cu/PVC verifica el criterio térmico ($I_b = I_r = \SI{6.62}{\ampere} \le I_z = \SI{14.40}{\ampere}$ a $\SI{40}{\celsius}$ agrupado), las caídas de tensión en régimen ($0{,}553\% \ll 3\%$) y arranque ($1{,}777\% \ll 15\%$), y la solicitación adiabática al cortocircuito ($k^2 S^2 = \SI{82656.25}{\ampere\squared\second}$).
+    \item La curva Clase~10 del guardamotor \texttt{-QM1} (\texttt{3RV2011-1HA10}) asegura el arranque directo ($I_a = \SI{43.01}{\ampere}$) sin disparos magnéticos intempestivos ($I_{rm} = \SI{104.0}{\ampere} = 2{,}42\,I_a$), mientras que la bobina de \texttt{-KM1} ($\SI{0.167}{\ampere}$) con diodo volante \texttt{3RT2916-1DG00} opera holgadamente dentro del límite de $\SI{0.30}{\ampere}$ del LOGO!~24CE.
+    \item Los esquemas vectoriales IEC~60617/81346 y la lógica FBD ($B_{001}\text{--}B_{032}$) validaron el $100\%$ de las pruebas funcionales de seguridad positiva, evacuación temporizada de $\SI{2.0}{\second}$, inhibición de rearranque automático y detección de atascos en descarga.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{propuestas_mie} Cátedra de Máquinas e Instalaciones Eléctricas, \textit{Plantilla de Guía y Propuestas de Trabajos Finales e Integradores con PLC (Documento Oficial de Cátedra)}, Departamento de Ingeniería Electrónica, Facultad Regional Córdoba, Universidad Tecnológica Nacional, 2026.
+\bibitem{aea90364} Asociación Electrotécnica Argentina, \textit{Reglamentación para la Ejecución de Instalaciones Eléctricas en Inmuebles (AEA 90364-7-771)}, Edición 2006.
+\bibitem{iec60947} International Electrotechnical Commission, \textit{IEC 60947-4-1: Low-voltage switchgear and controlgear --- Contactors and motor-starters}, 2018.
+\bibitem{chapman} S. J. Chapman, \textit{Máquinas Eléctricas}, 5ta Edición, McGraw-Hill, 2012.
+\bibitem{siemens_logo} Siemens AG, \textit{Manual del Sistema: LOGO! 8 (A5E33039675-AA)}, 2020.
+\bibitem{factory_io} Real Games, \textit{Factory I/O: Guía de Usuario y Configuración de Drivers de Comunicación con Siemens LOGO!}, 2024.
+\end{thebibliography}
+
+\end{document}

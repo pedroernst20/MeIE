@@ -1,0 +1,242 @@
+\section{Memoria de Cálculo Eléctrico y Coordinación de Protecciones}
+\label{sec:memoria_calculo}
+
+En el presente capítulo se desarrolla el dimensionamiento eléctrico completo del accionamiento motriz destinado a la cinta transportadora de paquetes, junto con la verificación térmica y dinámica del alimentador bajo la reglamentación \textbf{AEA 90364-7-771} y la selección coordinada de la aparamenta de protección y maniobra en arquitectura de dos componentes (Coordinación Tipo 2 según \textbf{IEC 60947-4-1}). Todas las magnitudes numéricas han sido verificadas mediante el script reproducible \texttt{calculo\_accionamiento.py}.
+
+\subsection{Parámetros Nominales y de Arranque del Motor}
+\label{subsec:parametros_motor}
+
+El accionamiento emplea un motor asincrónico trifásico con rotor jaula de ardilla, de $4$ polos, apto para arranque directo (\textit{Direct-On-Line}, DOL) en red industrial de baja tensión. Sus datos nominales de placa son:
+\begin{itemize}[leftmargin=*, noitemsep]
+    \item Potencia mecánica útil en el eje: $P_n = \SI{3.0}{\kilo\watt}$ ($\approx \SI{4.0}{\text{HP}}$).
+    \item Tensión nominal de línea: $U_n = \SI{380}{\volt}$ (conexión estrella $\mathrm{Y}$), $f_n = \SI{50}{\hertz}$.
+    \item Factor de potencia nominal: $\cos\varphi = 0{,}82$; rendimiento nominal: $\eta = 0{,}84$.
+    \item Relación de corriente de arranque directo: $I_a / I_n = 6{,}5$.
+\end{itemize}
+
+La velocidad de sincronismo del campo giratorio estatórico para $p = 4$ polos resulta:
+\begin{equation}
+    n_s = \frac{120 \cdot f_n}{p} = \frac{120 \cdot \SI{50}{\hertz}}{4} = \SI{1500}{rpm}.
+    \label{eq:vel_sincrona}
+\end{equation}
+
+La potencia eléctrica activa absorbida de la red, la potencia aparente y la potencia reactiva en régimen nominal se obtienen mediante:
+\begin{align}
+    P_{\text{abs}} &= \frac{P_n}{\eta} = \frac{\SI{3000}{\watt}}{0{,}84} = \SI{3571.43}{\watt}, \label{eq:p_abs} \\
+    S_n &= \frac{P_{\text{abs}}}{\cos\varphi} = \frac{\SI{3571.43}{\watt}}{0{,}82} = \SI{4355.40}{\text{VA}}, \label{eq:s_nom} \\
+    Q_n &= S_n \cdot \operatorname{sen}\varphi = \SI{4355.40}{\text{VA}} \sqrt{1 - 0{,}82^2} \nonumber \\
+        &= \SI{2492.87}{\text{var}}. \label{eq:q_nom}
+\end{align}
+
+La corriente nominal de línea absorbida por el motor se calcula con la Ec.~\eqref{eq:i_nom}:
+\begin{align}
+    I_n &= \frac{P_n}{\sqrt{3} \cdot U_n \cdot \cos\varphi \cdot \eta} \nonumber \\
+        &= \frac{\SI{3000}{\watt}}{\sqrt{3} \cdot \SI{380}{\volt} \cdot 0{,}82 \cdot 0{,}84} = \SI{6.62}{\ampere}.
+    \label{eq:i_nom}
+\end{align}
+
+Durante la conexión directa a plena tensión, la corriente de arranque inicial alcanza:
+\begin{equation}
+    I_a = 6{,}5 \cdot I_n = 6{,}5 \cdot \SI{6.6173}{\ampere} = \SI{43.01}{\ampere}.
+    \label{eq:i_arranque}
+\end{equation}
+
+\subsection{Dimensionamiento y Verificación del Alimentador}
+\label{subsec:alimentador}
+
+Para el circuito terminal del motor se adopta una terna de conductores unipolares de cobre electrolítico flexible, clase 5, con aislación de PVC para temperatura máxima de servicio de $\SI{70}{\celsius}$ (norma \textbf{IRAM NM 247-3}), de sección nominal $S = \SI{2.5}{\milli\metre\squared}$, tendidos en cañería embutida o a la vista (método de instalación \textbf{B1}, tres conductores cargados) con longitud de recorrido $L = \SI{25}{\metre}$.
+
+\subsubsection{Criterio térmico y factores de corrección (AEA 90364-7-771)}
+De acuerdo con la Tabla~771.16.I de la reglamentación AEA 90364-7-771 (referencia de temperatura ambiente de diseño $\SI{40}{\celsius}$ en Argentina), la corriente admisible base para un conductor Cu/PVC de $\SI{2.5}{\milli\metre\squared}$ en método B1 (3 conductores cargados) es $I_{z0} = \SI{18.00}{\ampere}$ (equivalente a $\SI{21.00}{\ampere}$ en la referencia IEC 60364-5-52 a $\SI{30}{\celsius}$ aplicando el factor térmico $k_T = 0{,}87$ para $\SI{40}{\celsius}$, lo que arroja $\SI{18.27}{\ampere}$).
+
+Considerando de forma conservadora una temperatura ambiente de diseño de $\SI{40}{\celsius}$ ($k_T = 1{,}00$ respecto de la base AEA) y el agrupamiento de hasta dos circuitos trifásicos compartiendo el mismo conducto ($k_a = 0{,}80$, Tabla~771.16.IIa), la corriente admisible corregida resulta:
+\begin{equation}
+    I_z = I_{z0} \cdot k_T \cdot k_a = \SI{18.00}{\ampere} \cdot 1{,}00 \cdot 0{,}80 = \SI{14.40}{\ampere}.
+    \label{eq:iz_corregida}
+\end{equation}
+
+La Tabla~\ref{tab:sensibilidad_iz} resume la verificación térmica paramétrica para distintas temperaturas ambiente de operación ($\SI{35}{\celsius}$, $\SI{40}{\celsius}$ y $\SI{45}{\celsius}$) y condiciones de agrupamiento. En todos los escenarios se satisface ampliamente el doble criterio de protección contra sobrecargas de la norma AEA 90364-4-43:
+\begin{align}
+    I_b \le I_r \le I_z &\implies \SI{6.62}{\ampere} \le \SI{6.62}{\ampere} \le \SI{14.40}{\ampere}, \label{eq:criterio_termico1} \\
+    I_2 \le 1{,}45 \cdot I_z &\implies 1{,}20 \cdot \SI{6.62}{\ampere} = \SI{7.94}{\ampere} \le \SI{20.88}{\ampere}, \label{eq:criterio_termico2}
+\end{align}
+donde $I_b = I_n$ es la corriente de proyecto, $I_r$ es la corriente de reglaje del guardamotor e $I_2 = 1{,}20\,I_r$ es su corriente convencional de disparo térmico según IEC 60947-4-1.
+
+\begin{table}[t]
+\centering
+\caption{Verificación de Corriente Admisible $I_z$ del Conductor Cu/PVC $\SI{2.5}{\milli\metre\squared}$ (Método B1, AEA 90364-7-771)}
+\label{tab:sensibilidad_iz}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Escenario de Instalación} & $k_T$ & $k_a$ & $I_z$ [\si{\ampere}] & \textbf{Estado ($I_r = \SI{6.62}{\ampere}$)} \\ \midrule
+Circuito único, $T_{\text{amb}} = \SI{35}{\celsius}$ & $1{,}08$ & $1{,}00$ & $19{,}44$ & Verifica ($I_z / I_r = 2{,}94$) \\
+2 circuitos agrupados, $T_{\text{amb}} = \SI{35}{\celsius}$ & $1{,}08$ & $0{,}80$ & $15{,}55$ & Verifica ($I_z / I_r = 2{,}35$) \\
+\textbf{2 circuitos agrupados, $T_{\text{amb}} = \SI{40}{\celsius}$ (diseño)} & $\mathbf{1{,}00}$ & $\mathbf{0{,}80}$ & $\mathbf{14{,}40}$ & \textbf{Verifica ($I_z / I_r = 2{,}18$)} \\
+2 circuitos agrupados, $T_{\text{amb}} = \SI{45}{\celsius}$ & $0{,}91$ & $0{,}80$ & $13{,}10$ & Verifica ($I_z / I_r = 1{,}98$) \\ \bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsubsection{Caída de tensión en régimen y durante el arranque}
+Para $L = \SI{25}{\metre}$ ($\SI{0.025}{\kilo\metre}$), adoptando conservadoramente la resistividad del cobre a la temperatura máxima admisible de servicio ($\SI{70}{\celsius}$) con tolerancia de conductor flexible clase 5 ($\rho_{70} = \SI{0.0222}{\ohm\cdot\milli\metre\squared/\metre}$, equivalente a $R = \rho_{70}/S = \SI{8.88}{\ohm/\kilo\metre}$) y reactancia inductiva en cañería $X = \SI{0.08}{\ohm/\kilo\metre}$, la caída de tensión trifásica en régimen permanente es:
+\begin{align}
+    \Delta U_{\text{rég}} &= \sqrt{3}\,I_n\,L \left(R \cos\varphi + X \operatorname{sen}\varphi\right) \nonumber \\
+    &= \sqrt{3} \cdot \SI{6.62}{\ampere} \cdot \SI{0.025}{\kilo\metre} \nonumber \\
+    &\quad \cdot (8{,}88 \cdot 0{,}82 + 0{,}08 \cdot 0{,}572) \nonumber \\
+    &= \SI{2.100}{\volt} \implies \Delta U_{\text{rég}}\% = 0{,}553\%. \label{eq:du_regimen}
+\end{align}
+Este valor resulta ampliamente inferior al límite reglamentario de AEA 90364-7-771 para fuerza motriz ($5\%$) e incluso al umbral más exigente del $3\%$ adoptado como criterio de proyecto.
+
+Durante el arranque directo ($I_a = \SI{43.01}{\ampere}$), considerando un factor de potencia de rotor bloqueado típico $\cos\varphi_a = 0{,}40$ ($\operatorname{sen}\varphi_a = 0{,}9165$), la caída transitoria en el alimentador vale:
+\begin{align}
+    \Delta U_{\text{arr}} &= \sqrt{3}\,I_a\,L \left(R \cos\varphi_a + X \operatorname{sen}\varphi_a\right) \nonumber \\
+    &= \sqrt{3} \cdot \SI{43.01}{\ampere} \cdot \SI{0.025}{\kilo\metre} \nonumber \\
+    &\quad \cdot (8{,}88 \cdot 0{,}40 + 0{,}08 \cdot 0{,}9165) \nonumber \\
+    &= \SI{6.752}{\volt} \implies \Delta U_{\text{arr}}\% = 1{,}777\%. \label{eq:du_arranque}
+\end{align}
+Aun en una cota máxima puramente conservadora evaluada a $\cos\varphi = 0{,}82$, se obtendría $\Delta U_{\text{arr,máx}} = \SI{13.647}{\volt}$ ($3{,}591\%$), valor muy por debajo del límite máximo admisible del $15\%$ en arranque para no degradar el par motor ($T_a \propto U^2$).
+
+\subsubsection{Verificación térmica al cortocircuito}
+La solicitación térmica adiabática durante un cortocircuito de duración $t$ debe satisfacer la condición $I^2 t \le k^2 S^2$. Para conductores de cobre aislados en PVC ($k = \SI{115}{\ampere\cdot\second^{1/2}/\milli\metre\squared}$ según AEA 90364), la energía específica admisible del cable de $\SI{2.5}{\milli\metre\squared}$ es:
+\begin{equation}
+    E_{\text{adm}} = k^2 \cdot S^2 = 115^2 \cdot 2{,}5^2 = \SI{82656.25}{\ampere\squared\second}.
+    \label{eq:i2t_adm}
+\end{equation}
+
+El guardamotor seleccionado actúa como interruptor limitador de corriente con tiempo de despeje magnético $t_{\text{mag}} \le \SI{10}{\milli\second}$ ($\SI{0.010}{\second}$). Sin considerar siquiera la atenuación por limitación de pico, el conductor soporta en $\SI{10}{\milli\second}$ hasta $I_{\text{lím}} = \sqrt{E_{\text{adm}} / \SI{0.010}{\second}} = \SI{2875.0}{\ampere}$ (por ejemplo, para $I_{cc} = \SI{2.5}{\kilo\ampere}$ resulta $I_{cc}^2 t = \SI{62500}{\ampere\squared\second} < \SI{82656.25}{\ampere\squared\second}$ y $t_{\text{adm}} = \SI{13.22}{\milli\second} > \SI{10}{\milli\second}$). Para corrientes de falla presuntas superiores hasta el poder de corte $I_{cu} = \SI{100}{\kilo\ampere}$, la acción limitadora de energía específica pasante ($I^2 t$) del 3RV2011-1HA10 protege integralmente la aislación del alimentador.
+
+\subsection{Selección y Coordinación de Aparamenta (Siemens SIRIUS)}
+\label{subsec:aparamenta}
+
+Se adopta la arquitectura moderna de \textbf{dos componentes} (Coordinación Tipo 2 según \textbf{IEC 60947-4-1}), prescindiendo de un relé térmico bimetálico independiente y unificando la protección contra sobrecargas, cortocircuitos y falta de fase en un guardamotor magnetotérmico. Asimismo, siguiendo la norma \textbf{IEC 81346}, el guardamotor se designa como \texttt{-QM1} para evitar toda colisión nominal con la salida digital \texttt{Q1} del autómata LOGO!.
+
+\subsubsection{Guardamotor \texttt{-QM1} y Bloque Auxiliar Señalizador de Disparo}
+Se selecciona el guardamotor \textbf{Siemens SIRIUS 3RV2011-1HA10} (tamaño S00, rango térmico ajustable $5{,}5\text{--}\SI{8.0}{\ampere}$, calibrado en $I_r = I_n = \SI{6.62}{\ampere}$, Clase de disparo térmico 10, poder de corte $I_{cu} = \SI{100}{\kilo\ampere}$ a $\SI{400}{\volt}$). Su disparador magnético instantáneo fijo se encuentra en $13$ veces el calibre superior de la gama:
+\begin{equation}
+    I_{rm} = 13 \cdot \SI{8.0}{\ampere} = \SI{104.0}{\ampere} = 15{,}71 \cdot I_r.
+    \label{eq:irm_qm1}
+\end{equation}
+Respecto de la corriente de arranque del motor ($I_a = \SI{43.01}{\ampere}$), la relación $I_{rm} / I_a = 104{,}0 / 43{,}01 = 2{,}42$ garantiza un margen de $+142\%$, evitando disparos magnéticos intempestivos frente a la componente asimétrica transitoria del arranque directo.
+
+\begin{quote}
+\textbf{Nota técnica sobre el bloque auxiliar (\texttt{3RV2921-1M} vs.\ \texttt{3RV2901-1E}):} En el anteproyecto preliminar se había referenciado el bloque transversal \texttt{3RV2901-1E} (bornes \texttt{13-14} NA / \texttt{21-22} NC). Dicho módulo responde tanto a la maniobra manual de la perilla como al disparo por falla. En la ingeniería de detalle se especifica el bloque señalizador de disparo \textbf{Siemens SIRIUS 3RV2921-1M} (bornes normalizados \texttt{57-58} NA / \texttt{65-66} NC), el cual conmuta exclusivamente ante disparo térmico o magnético. Conectando su contacto NC (\texttt{65-66}) a la entrada \texttt{I4} del PLC bajo criterio de seguridad positiva (\textit{fail-safe}), el automatismo distingue con certeza un disparo por falla de un seccionamiento manual.
+\end{quote}
+
+\subsubsection{Contactor \texttt{-KM1}, Circuito de Comando \SI{24}{\volt_{\text{DC}}} y PLC}
+Para la conmutación de potencia en categoría AC-3 se adopta el contactor \textbf{Siemens SIRIUS 3RT2016-1BB41} ($I_e = \SI{9}{\ampere}$ a $\SI{400}{\volt}$ AC-3, apto hasta $\SI{4.0}{\kilo\watt} > \SI{3.0}{\kilo\watt}$, factor de reserva $9 / 6{,}62 = 1{,}36$) con bobina de $\SI{24}{\volt_{\text{DC}}}$ ($\approx \SI{4}{\watt}$). La corriente absorbida por la bobina es:
+\begin{equation}
+    I_{\text{bobina}} = \frac{P_{\text{bobina}}}{U_{\text{cmd}}} = \frac{\SI{4.0}{\watt}}{\SI{24}{\volt}} = \SI{0.167}{\ampere} < \SI{0.30}{\ampere},
+    \label{eq:i_bobina}
+\end{equation}
+verificando la compatibilidad directa con las salidas a transistor del autómata \textbf{Siemens LOGO! 24CE} (\texttt{6ED1052-1CC08-0BA2}, $8\,\text{DI} / 4\,\text{DO}$ a transistor de $\SI{0.3}{\ampere}$ máx.\ por canal). En paralelo a los bornes \texttt{A1-A2} de la bobina se instala el supresor de sobretensión / diodo volante \textbf{Siemens SIRIUS 3RT2916-1DG00} para drenar la energía inductiva de desconexión y proteger la etapa de salida del PLC.
+
+El circuito de mando se alimenta mediante una fuente conmutada \textbf{Siemens LOGO!Power 6EP3332} ($\SI{230}{\volt_{\text{AC}}} / \SI{24}{\volt_{\text{DC}}}$, $\SI{2.5}{\ampere}$, $\SI{60}{\watt}$), cuya demanda estimada total (PLC, entradas, bobina de \texttt{-KM1}, balizas y sensores) es de $\approx \SI{0.60}{\ampere}$ ($23{,}9\%$ de utilización). Aguas arriba en el lado de $\SI{230}{\volt_{\text{AC}}}$ se dispone el interruptor termomagnético bipolar \textbf{Siemens 5SY4202-7} ($I_n = \SI{2}{\ampere}$, Curva C, $I_{cn} = \SI{10}{\kilo\ampere}$), dimensionado para soportar el transitorio de inserción capacitivo de la fuente. La Tabla~\ref{tab:lista_materiales} sintetiza la lista de aparamenta seleccionada.
+
+\begin{table}[t]
+\centering
+\caption{Aparamenta Seleccionada y Especificación Técnica (Coordinación Tipo 2)}
+\label{tab:lista_materiales}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Tag} & \textbf{Referencia Siemens} & \textbf{Características} & \textbf{Verificación} \\ \midrule
+\texttt{-QM1} & 3RV2011-1HA10 & $5{,}5\text{--}\SI{8.0}{\ampere}$, Cl. 10, $100\text{ kA}$ & $I_r = \SI{6.62}{\ampere}$, $I_{rm} = \SI{104}{\ampere}$ \\
+\texttt{-QM1} (Aux) & 3RV2921-1M & Señalizador disparo (57-58 / 65-66) & Entrada NC falla \texttt{I4} \\
+\texttt{-KM1} & 3RT2016-1BB41 & $\SI{9}{\ampere}$ AC-3, bobina $\SI{24}{\volt_{\text{DC}}}$ ($\SI{4}{\watt}$) & $I_{\text{bob}} = \SI{0.167}{\ampere} < \SI{0.3}{\ampere}$ \\
+Supresor & 3RT2916-1DG00 & Diodo volante paralelo \texttt{A1-A2} & Protege DO transistor \\
+\texttt{-F1} & 5SY4202-7 & PIA bipolar $\SI{2}{\ampere}$, Curva C, $\SI{10}{\kilo\ampere}$ & Prot. mando $\SI{230}{\volt_{\text{AC}}}$ \\
+\texttt{-G1} & 6EP3332 & LOGO!Power $\SI{230}{\volt_{\text{AC}}}/\SI{24}{\volt_{\text{DC}}}$, $\SI{2.5}{\ampere}$ & Carga est. $\approx \SI{0.60}{\ampere}$ \\
+\texttt{-KF1} & 6ED1052-1CC08-0BA2 & LOGO! 24CE ($8\,\text{DI} / 4\,\text{DO}$ trans.) & Lógica FBD + S7 TCP \\ \bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{Curva Tiempo-Corriente Clase 10 de \texttt{-QM1}}
+\label{subsec:curva_qm1}
+
+La característica tiempo-corriente del guardamotor \texttt{-QM1} (Clase 10 según IEC 60947-4-1) se modela en la zona térmica ($M_{\text{th}} < M < M_{\text{rm}}$) mediante la respuesta de primer orden calibrada para el múltiplo $M = I / I_r$:
+\begin{equation}
+    t_{\text{térm}}(M) = \tau_{\text{th}} \cdot \ln\left(\frac{M^2 - M_0^2}{M^2 - M_{\text{th}}^2}\right),
+    \label{eq:curva_termica}
+\end{equation}
+con constante térmica $\tau_{\text{th}} = \SI{280}{\second}$, umbral asintótico $M_{\text{th}} = 1{,}125$, condición fría $M_0 = 0$ y condición caliente (precarga nominal) $M_0 = 1{,}0$. Para $M \ge M_{\text{rm}} = 15{,}71$ ($I \ge \SI{104.0}{\ampere}$), actúa el disparador magnético instantáneo en $t \le \SI{10}{\milli\second}$.
+
+La Tabla~\ref{tab:puntos_curva} y la Fig.~\ref{fig:curva_qm1_pgf} muestran los puntos críticos de coordinación calculados a partir de los datos exportados en \texttt{fase1\_calculos/datos/}. Se observa que:
+\begin{enumerate}[leftmargin=*, noitemsep]
+    \item En servicio nominal ($I_n = \SI{6.62}{\ampere}$) y hasta $1{,}05\,I_r$ ($\SI{6.95}{\ampere}$) no existe disparo térmico ($t \ge \SI{7200}{\second}$).
+    \item Ante una sobrecarga sostenida del $120\%$ ($1{,}20\,I_n = \SI{7.94}{\ampere}$), el guardamotor dispara térmicamente en $\SI{591.1}{\second}$ (frío) o $\SI{259.2}{\second}$ (caliente), muy por debajo del límite normativo de $\SI{2}{\hour}$ ($\SI{7200}{\second}$) y protegiendo la aislación del cable ($I_2 < 1{,}45\,I_z$).
+    \item Durante el arranque directo ($I_a = \SI{43.01}{\ampere} = 6{,}5\,I_n$), el tiempo de disparo en estado caliente es $\SI{1.81}{\second}$ ($\SI{8.52}{\second}$ en frío), suficiente para un arranque normal de cinta ($\approx 0{,}5\text{--}\SI{1.0}{\second}$), mientras que un rotor bloqueado dispara con seguridad sin alcanzar el umbral magnético de $\SI{104.0}{\ampere}$.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Puntos Clave de Disparo de \texttt{-QM1} (3RV2011-1HA10, $I_r = \SI{6.62}{\ampere}$)}
+\label{tab:puntos_curva}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Punto Operativo} & $I / I_r$ & $I$ [\si{\ampere}] & $t_{\text{fría}}$ [\si{\second}] & $t_{\text{cal}}$ [\si{\second}] & \textbf{Criterio IEC 60947-4-1} \\ \midrule
+Nominal ($I_n$) & $1{,}00$ & $6{,}62$ & $\infty$ & $\infty$ & Servicio continuo estable \\
+Límite no disparo & $1{,}05$ & $6{,}95$ & $> 7200$ & $> 7200$ & No dispara en $\ge \SI{2}{\hour}$ \\
+Sobrecarga ($1{,}2\,I_n$) & $1{,}20$ & $7{,}94$ & $591{,}1$ & $259{,}2$ & Dispara en $< \SI{2}{\hour}$ \\
+Verificación Cl. 10 & $1{,}50$ & $9{,}93$ & $231{,}5$ & $66{,}9$ & Dispara en $< \SI{240}{\second}$ \\
+Arranque ($I_a$) & $6{,}50$ & $43{,}01$ & $8{,}52$ & $1{,}81$ & Permite arranque, protege bloqueo \\
+Banda Clase 10 & $7{,}20$ & $47{,}66$ & $6{,}92$ & $1{,}47$ & Banda $4\text{--}\SI{10}{\second}$ en frío \\
+Disparo magnético & $15{,}71$ & $104{,}0$ & $\le 0{,}010$ & $\le 0{,}010$ & Instantáneo ($13 \times \SI{8}{\ampere}$) \\ \bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[
+    width=0.96\columnwidth,
+    height=6.4cm,
+    xlabel={Corriente $I$ [\si{\ampere}]},
+    ylabel={Tiempo de disparo $t$ [\si{\second}]},
+    xmin=6.0, xmax=145,
+    ymin=0.005, ymax=5000,
+    grid=both,
+    grid style={dotted, gray!55},
+    legend style={at={(0.03,0.03)}, anchor=south west, font=\tiny, fill=white, fill opacity=0.92, cells={anchor=west}},
+    tick label style={font=\scriptsize},
+    label style={font=\footnotesize},
+    every axis plot/.append style={thick}
+]
+\addplot[color=blue!75!black, solid, line width=1.2pt]
+    table[x=corriente_A, y=t_fria_env_s, col sep=comma]
+    {../fase1_calculos/datos/curva_qm1_envolvente.csv};
+\addlegendentry{Curva fría (Clase 10)}
+
+\addplot[color=cyan!60!black, dashed, line width=1.0pt]
+    table[x=corriente_A, y=t_caliente_env_s, col sep=comma]
+    {../fase1_calculos/datos/curva_qm1_envolvente.csv};
+\addlegendentry{Curva caliente}
+
+\addplot[color=green!55!black, dotted, line width=1.1pt]
+    coordinates {(6.62, 0.005) (6.62, 5000)};
+\addlegendentry{$I_n = \SI{6.62}{\ampere}$}
+
+\addplot[color=orange!85!black, dashdotted, line width=1.0pt]
+    coordinates {(7.94, 0.005) (7.94, 5000)};
+\addlegendentry{$1{,}2\,I_n = \SI{7.94}{\ampere}$}
+
+\addplot[color=red!75!black, dashed, line width=1.1pt]
+    coordinates {(43.01, 0.005) (43.01, 5000)};
+\addlegendentry{$I_a = \SI{43.0}{\ampere}$}
+
+\addplot[color=violet!80!black, only marks, mark=*, mark size=1.8pt]
+    coordinates {(7.94, 591.1) (43.01, 8.52) (43.01, 1.81) (104.0, 0.010)};
+
+\node[font=\tiny, anchor=west, color=orange!80!black, fill=white, inner sep=1pt] at (axis cs:8.6, 800) {$1{,}2\,I_n$ ($\SI{591}{\second}$)};
+\node[font=\tiny, anchor=south west, color=red!75!black, fill=white, inner sep=1pt] at (axis cs:45.0, 11.5) {$I_a$ fría ($\SI{8.52}{\second}$)};
+\node[font=\tiny, anchor=north west, color=red!75!black, fill=white, inner sep=1pt] at (axis cs:45.0, 1.35) {$I_a$ cal. ($\SI{1.81}{\second}$)};
+\node[font=\tiny, anchor=south east, color=violet!80!black, fill=white, inner sep=1pt] at (axis cs:97.0, 0.014) {$I_{rm}=\SI{104}{\ampere}$};
+
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{Curva característica tiempo-corriente del guardamotor \texttt{-QM1} (Siemens SIRIUS 3RV2011-1HA10, Clase 10, $I_r = \SI{6.62}{\ampere}$) trazada con \texttt{pgfplots} a partir de los datos calculados.}
+\label{fig:curva_qm1_pgf}
+\end{figure}
