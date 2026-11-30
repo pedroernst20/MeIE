@@ -190,7 +190,7 @@ La dinámica completa entre los estados operativos del sistema se resume en la m
 
 Para diagnóstico local y supervisión remota vía servidor HTTP, los bloques $B_{021}\text{--}B_{027}$ contabilizan piezas evacuadas por flanco positivo de $S_2$ ($B_{023}$), piezas ingresadas por flanco de $S_1$ ($B_{026}$) y horas acumuladas de funcionamiento con $Q_1=1$ ($B_{027}$). Cinco bloques \texttt{Texto de aviso} ($B_{028}\text{--}B_{032}$) jerarquizados por prioridad muestran en el display LCD de $4 \times 16$ caracteres el estado vigente (\texttt{EMERGENCIA} [P10], \texttt{FALLA QM1} [P9], \texttt{BLOQUEO} [P8], \texttt{MARCHA} [P2] y \texttt{PARADA} [P1]), junto con ambos contadores y el horómetro.
 
-La lógica completa fue modelada fielmente en Python (\texttt{fase3\_logo/simulador\_logica\_logo.py}, paso discreto $\Delta t = \SI{0,05}{\second}$) y sometida a verificación automatizada mediante \texttt{pytest} (\texttt{fase3\_logo/test\_logica\_logo.py}), superando los $9$ casos críticos resumidos en la Tabla~\ref{tab_validacion_fbd} con un $100\%$ de aprobación.
+La lógica completa fue implementada en \textbf{Siemens LOGO! Soft Comfort V9.0} (\texttt{fase3\_logo/Esquema.lsc}) y modelada fielmente en Python (\texttt{fase3\_logo/simulador\_logica\_logo.py}, paso discreto $\Delta t = \SI{0,05}{\second}$), donde la única diferencia nominal de numeración en el archivo \texttt{.lsc} radica en el intercambio entre $B_{018}$ (\texttt{TOF} de evacuación) y $B_{017}$ (\texttt{RS} de permiso seguro), manteniendo idéntica funcionalidad. El modelo fue sometido a verificación automatizada mediante \texttt{pytest} (\texttt{fase3\_logo/test\_logica\_logo.py}), superando los $9$ casos críticos resumidos en la Tabla~\ref{tab_validacion_fbd} con un $100\%$ de aprobación.
 
 \begin{table}[H]
 \centering
@@ -213,10 +213,48 @@ La lógica completa fue modelada fielmente en Python (\texttt{fase3\_logo/simula
 }
 \end{table}
 
-% Bloque preparado para incorporar capturas reales de simulación F9 en LOGO! Soft Comfort:
-% \begin{figure}[H]
-% \centering
-% \includegraphics[width=\columnwidth]{../fase3_logo/capturas/01_fbd_completo.png}
-% \caption{Diagrama FBD completo implementado en Siemens LOGO! Soft Comfort.}
-% \label{fig_captura_fbd}
-% \end{figure}
+\IfFileExists{../fase3_logo/capturas/01_fbd_completo.png}{%
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\columnwidth]{../fase3_logo/capturas/01_fbd_completo.png}
+\caption{Implementación FBD completa ($B_{001}\text{--}B_{032}$) en Siemens LOGO! Soft Comfort V9.0 (\texttt{fase3\_logo/Esquema.lsc}).}
+\label{fig_captura_fbd}
+\end{figure}
+}{}
+
+\IfFileExists{../fase3_logo/capturas/03_sim_marcha.png}{%
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.47\textwidth}
+\centering
+\includegraphics[width=\linewidth]{../fase3_logo/capturas/03_sim_marcha.png}\\
+{\footnotesize (a) Marcha sostenida ($Q_1=1, Q_2=1$).}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\textwidth}
+\centering
+\includegraphics[width=\linewidth]{../fase3_logo/capturas/04_sim_evacuacion_2s.png}\\
+{\footnotesize (b) Parada normal con evacuación \texttt{TOF} ($\SI{2,0}{\second}$).}
+\end{minipage}
+
+\vspace{2.5mm}
+\begin{minipage}[t]{0.47\textwidth}
+\centering
+\includegraphics[width=\linewidth]{../fase3_logo/capturas/05_sim_emergencia_i3.png}\\
+{\footnotesize (c) Corte instantáneo por emergencia ($I_3=0$).}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\textwidth}
+\centering
+\includegraphics[width=\linewidth]{../fase3_logo/capturas/06_sim_falla_qm1_i4.png}\\
+{\footnotesize (d) Corte instantáneo por disparo $-\text{QM}_1$ ($I_4=0$).}
+\end{minipage}
+
+\vspace{2.5mm}
+\begin{minipage}[t]{0.62\textwidth}
+\centering
+\includegraphics[width=\linewidth]{../fase3_logo/capturas/07_sim_bloqueo_s2_5s.png}\\
+{\footnotesize (e) Disparo de bloqueo por atasco en $S_2$ ($\ge \SI{5,0}{\second}$), $Q_3=1$ y bocina intermitente $Q_4$.}
+\end{minipage}
+\caption{Validación en modo simulación (\texttt{F9}) sobre Siemens LOGO! Soft Comfort V9.0: verificación de marcha, evacuación temporizada, cortes de seguridad y enclavamiento de bloqueo.}
+\label{fig_capturas_sim_logo}
+\end{figure*}
+}{}

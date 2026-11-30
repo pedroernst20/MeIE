@@ -1,0 +1,142 @@
+\section{Co-Simulación Virtual 3D en Factory I/O (Opción A)}
+\label{sec:cosimulacion_factoryio}
+
+Para validar el comportamiento dinámico del accionamiento sobre una planta tridimensional realista sin disponer de hardware físico de PLC, se implementa la arquitectura de \textbf{Co-Simulación \textit{Software-in-the-Loop} (Opción~A)}, articulando el gemelo digital en \textbf{Factory I/O} con un controlador virtual en Python que ejecuta el programa FBD validado en la Fase~3.
+
+\subsection{Justificación Técnica de la Arquitectura Opción~A}
+
+En el entorno \textbf{LOGO! Soft Comfort V9.0}, el modo de simulación interactiva (\texttt{F3}) opera en lazo cerrado dentro del propio IDE y no habilita el servidor Ethernet~S7 sobre sockets externos (\texttt{127.0.0.1:102}) cuando no existe un módulo físico Siemens LOGO!~8 conectado en red. Frente a esta restricción de plataforma, la Opción~A adopta el protocolo estándar industrial \textbf{Modbus TCP/IP} como bus de campo local:
+
+\begin{enumerate}[leftmargin=*, noitemsep]
+    \item \textbf{Reutilización exacta del núcleo FBD:} El script \texttt{fase4\_factoryio/plc\_virtual\_factoryio.py} importa directamente la clase \texttt{LogoConveyorPLC} (\texttt{fase3\_logo/simulador\_logica\_logo.py}), ejecutando los mismos $32$ bloques funcionales (\texttt{B001}--\texttt{B032}) con paso de escaneo $\Delta t = \SI{50}{\milli\second}$: seguridad positiva en \texttt{I2--I4}, detección de flanco en \texttt{I1}, retardo de evacuación \texttt{TOF} ($\SI{2.0}{\second}$), detección de atasco \texttt{TON} ($\SI{5.0}{\second}$) y contadores de piezas y horas.
+    \item \textbf{Cero dependencias externas:} Tanto el servidor Modbus~TCP (puerto~\texttt{502}) como el servidor web HTTP de telemetría (puerto~\texttt{8080}) están implementados íntegramente con la librería estándar de Python~3 (\texttt{socketserver}, \texttt{struct}, \texttt{http.server}, \texttt{threading}), permitiendo su ejecución inmediata en Windows mediante \texttt{python plc\_virtual\_factoryio.py}.
+    \item \textbf{Inyección interactiva de fallas y telemetría web:} La interfaz HMI embebida (\texttt{http://127.0.0.1:8080}) replica el display LCD $4\times16$ del LOGO!~24CE, exhibe los estados de \texttt{I1--I6} y \texttt{Q1--Q4}, mide la latencia real de procesamiento Modbus y provee un pulsador virtual para disparar o rearmar el guardamotor \texttt{-QM1} (\texttt{I4}) sin alterar la escena 3D.
+\end{enumerate}
+
+La Fig.~\ref{fig:arquitectura_opcion_a} ilustra el flujo de señales y protocolos entre la escena 3D, el núcleo FBD y el tablero web de supervisión.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.98\columnwidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily\scriptsize,
+    box/.style={rectangle, draw=black!80, rounded corners=3pt, align=center, line width=0.8pt, minimum width=6.8cm, inner sep=5pt}
+]
+    \node[box, draw=blue!80!black, fill=blue!6] (fio) at (0, 4.4) {
+        \textbf{Factory I/O (Gemelo Digital 3D — Windows)}\\
+        Cinta \SI{3.0}{\kW}, Emitter/Remover, Sensores $S_1/S_2$, Botonera, Balizas\\
+        Driver: \textit{Modbus TCP/IP Client} (Master)
+    };
+
+    \node[box, draw=teal!80!black, fill=teal!6] (mb) at (0, 2.3) {
+        \textbf{Controlador Virtual \texttt{plc\_virtual\_factoryio.py}}\\
+        Servidor Modbus TCP (\texttt{127.0.0.1:502}) $\cdot$ FC01/02/03/04/05/06/15/16\\
+        Motor FBD \texttt{LogoConveyorPLC} (\texttt{B001--B032}, $\Delta t = \SI{50}{\milli\second}$)
+    };
+
+    \node[box, draw=orange!80!black, fill=orange!6] (web) at (0, 0.2) {
+        \textbf{Telemetría Web HMI (\texttt{http://127.0.0.1:8080})}\\
+        Display LCD $4\times16$ $\cdot$ LEDs I/O $\cdot$ Disparo \texttt{-QM1} (\texttt{I4}) $\cdot$ Latencia (\si{\milli\second})
+    };
+
+    % Flechas Modbus bidireccionales
+    \draw[-{Stealth[length=4.5pt, width=3.5pt]}, line width=0.9pt, blue!85!black]
+        (-1.8, 3.62) -- (-1.8, 3.08)
+        node[midway, left=2pt, font=\tiny\bfseries, align=right] {Coils \texttt{0..5} (FC05/15)\\\texttt{I1..I6}};
+    \draw[-{Stealth[length=4.5pt, width=3.5pt]}, line width=0.9pt, teal!85!black]
+        (1.8, 3.08) -- (1.8, 3.62)
+        node[midway, right=2pt, font=\tiny\bfseries, align=left] {Inputs \texttt{0..3} (FC02)\\\texttt{Q1..Q4} y \texttt{VW2..VW10}};
+
+    % Flechas HTTP Web
+    \draw[-{Stealth[length=4.5pt, width=3.5pt]}, line width=0.9pt, dashed, orange!85!black]
+        (-1.8, 1.52) -- (-1.8, 0.96)
+        node[midway, left=2pt, font=\tiny\bfseries, align=right] {JSON \texttt{/api/status}\\(polling \SI{200}{\milli\second})};
+    \draw[-{Stealth[length=4.5pt, width=3.5pt]}, line width=0.9pt, dashed, red!75!black]
+        (1.8, 0.96) -- (1.8, 1.52)
+        node[midway, right=2pt, font=\tiny\bfseries, align=left] {HTTP POST\\Falla \texttt{-QM1} / Reset};
+\end{tikzpicture}%
+}
+\caption{Arquitectura \textit{Software-in-the-Loop} (Opción~A) que vincula Factory I/O con el controlador virtual FBD vía Modbus~TCP/IP local y telemetría web.}
+\label{fig:arquitectura_opcion_a}
+\end{figure}
+
+\subsection{Tabla de Mapeo Modbus TCP/IP y Memoria Variable}
+
+En el driver \textit{Modbus TCP/IP Client} de Factory I/O, las entradas digitales del PLC (sensores y pulsadores de la escena 3D) se escriben sobre \textbf{Coils} (\texttt{0x}, códigos de función \texttt{FC05}/\texttt{FC15}), mientras que las salidas del PLC hacia los actuadores virtuales se leen desde \textbf{Discrete Inputs} (\texttt{1x}, \texttt{FC02}) seleccionando \texttt{Read Digital = Inputs}, evitando colisiones de direccionamiento. Adicionalmente, el servidor expone copias en lectura en \texttt{Coils 16--19} (\texttt{FC01}) y registros \texttt{VW2--VW10} en \texttt{Input/Holding Registers 0--4} (\texttt{FC03}/\texttt{FC04}). La Tabla~\ref{tab:mapeo_modbus_fio} resume la asignación completa.
+
+\begin{table*}[htbp]
+\centering
+\caption{Mapeo de Direcciones Modbus TCP/IP, Memoria Variable (VM) y Objetos 3D en Factory I/O}
+\label{tab:mapeo_modbus_fio}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+\textbf{Canal LOGO!} & \textbf{Dir. VM / Red} & \textbf{Área Modbus} & \textbf{Dirección} & \textbf{Función Modbus} & \textbf{Objeto Factory I/O} & \textbf{Convención / Polaridad} \\
+\midrule
+\texttt{I1} (DI) & \texttt{V0.0} / \texttt{NI1} & Coil (\texttt{0x}) & \texttt{0} & \texttt{FC05} / \texttt{FC15} & \texttt{S1\_Start} (NA) & \texttt{1} al pulsar (flanco) \\
+\texttt{I2} (DI) & \texttt{V0.1} / \texttt{NI2} & Coil (\texttt{0x}) & \texttt{1} & \texttt{FC05} / \texttt{FC15} & \texttt{S2\_Stop} (NC) & \texttt{1} reposo, \texttt{0} al pulsar \\
+\texttt{I3} (DI) & \texttt{V0.2} / \texttt{NI3} & Coil (\texttt{0x}) & \texttt{2} & \texttt{FC05} / \texttt{FC15} & \texttt{S0\_EStop} (NC) & \texttt{1} normal, \texttt{0} emergencia \\
+\texttt{I4} (DI) & \texttt{V0.3} / \texttt{NI4} & Coil (\texttt{0x}) & \texttt{3} & \texttt{FC05} / \texttt{FC15} & HMI Web / Switch \texttt{-QM1} & \texttt{1} normal, \texttt{0} disparo \texttt{-QM1} \\
+\texttt{I5} (DI) & \texttt{V0.4} / \texttt{NI5} & Coil (\texttt{0x}) & \texttt{4} & \texttt{FC05} / \texttt{FC15} & \texttt{S1\_Entrada} (Fotoel.) & \texttt{1} pieza ingresando \\
+\texttt{I6} (DI) & \texttt{V0.5} / \texttt{NI6} & Coil (\texttt{0x}) & \texttt{5} & \texttt{FC05} / \texttt{FC15} & \texttt{S2\_Salida} (Descarga) & \texttt{1} pieza en descarga \\
+\texttt{Reset} & \texttt{V0.6} / \texttt{NI7} & Coil (\texttt{0x}) & \texttt{6} & \texttt{FC05} / \texttt{FC15} & Botón Reset / Reg. \texttt{10} & \texttt{1} borra contadores \\
+\midrule
+\texttt{Q1} (DO) & \texttt{V1.0} / \texttt{NQ1} & Discrete Input (\texttt{1x}) & \texttt{0} (\textit{Coil 16}) & \texttt{FC02} (\textit{FC01}) & \texttt{Conveyor\_M1} & \texttt{1} marcha motor cinta \\
+\texttt{Q2} (DO) & \texttt{V1.1} / \texttt{NQ2} & Discrete Input (\texttt{1x}) & \texttt{1} (\textit{Coil 17}) & \texttt{FC02} (\textit{FC01}) & \texttt{H1\_Verde} (Stack Light) & \texttt{1} marcha activa \\
+\texttt{Q3} (DO) & \texttt{V1.2} / \texttt{NQ3} & Discrete Input (\texttt{1x}) & \texttt{2} (\textit{Coil 18}) & \texttt{FC02} (\textit{FC01}) & \texttt{H2\_Roja} (Stack Light) & \texttt{1} falla o bloqueo \\
+\texttt{Q4} (DO) & \texttt{V1.3} / \texttt{NQ4} & Discrete Input (\texttt{1x}) & \texttt{3} (\textit{Coil 19}) & \texttt{FC02} (\textit{FC01}) & \texttt{H3\_Bocina} (Siren) & Pulso \SI{0.5}{\second} ON / \SI{0.5}{\second} OFF \\
+\midrule
+Telemetría & \texttt{VW2} & Input / Holding Reg. & \texttt{0} & \texttt{FC04} / \texttt{FC03} & Piezas evacuadas (\texttt{B023}) & Entero sin signo 16 bits \\
+Telemetría & \texttt{VW4} & Input / Holding Reg. & \texttt{1} & \texttt{FC04} / \texttt{FC03} & Piezas ingresadas (\texttt{B026}) & Entero sin signo 16 bits \\
+Telemetría & \texttt{VW6}, \texttt{VW8} & Input / Holding Reg. & \texttt{2}, \texttt{3} & \texttt{FC04} / \texttt{FC03} & Horómetro (\texttt{OT} h, \texttt{MN} min) & Enteros 16 bits (\texttt{B027}) \\
+Telemetría & \texttt{VW10} & Input / Holding Reg. & \texttt{4} & \texttt{FC04} / \texttt{FC03} & Código de estado & \texttt{0}:Par., \texttt{1}:Mar., \texttt{2}:Bloq., \texttt{3}:QM1, \texttt{4}:Emg. \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\subsection{Validación Automatizada de Comunicación y Latencia}
+
+La integración del servidor Modbus~TCP, el motor FBD y la interfaz HTTP fue verificada mediante la batería de ensayos \texttt{fase4\_factoryio/test\_plc\_virtual.py} bajo \texttt{pytest}, utilizando un cliente Modbus~TCP real por socket local (\texttt{127.0.0.1}) y peticiones HTTP JSON:
+
+\begin{itemize}[leftmargin=*, noitemsep]
+    \item \textbf{Cobertura funcional integral:} Los $6$ casos de integración verificaron el estado inicial seguro, el arranque y parada normal con retardo exacto de evacuación ($\SI{2.0}{\second}$), el corte instantáneo por emergencia \texttt{I3} ($< \SI{0.3}{\second}$), la inyección y rearme de falla \texttt{-QM1} tanto por Modbus (\texttt{Coil 3}) como por \texttt{HTTP POST /api/qm1\_fault} sin autoarranque, el disparo de bloqueo por atasco en \texttt{I6} ($\ge \SI{5.0}{\second}$) y el conteo y reseteo de piezas en registros \texttt{VW2}/\texttt{VW4}.
+    \item \textbf{Desempeño temporal:} En una ráfaga de $150$ transacciones consecutivas (\texttt{FC15}, \texttt{FC02} y \texttt{FC04}), tanto el tiempo de ida y vuelta (\textit{round-trip time}) como la latencia interna de procesamiento se mantuvieron ampliamente por debajo del umbral de proyecto de $\SI{50}{\milli\second}$ establecido en el anteproyecto.
+\end{itemize}
+
+% =========================================================================
+% BLOQUE CONDICIONAL PARA CAPTURAS DE FACTORY I/O Y TELEMETRIA WEB
+% Cuando Valentino guarde los 4 PNG en fase4_factoryio/capturas/,
+% se incorporarán automáticamente al compilar desde informe/main.tex.
+% =========================================================================
+\IfFileExists{../fase4_factoryio/capturas/01_escena_3d_marcha.png}{%
+\begin{figure*}[htbp]
+\centering
+\begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{../fase4_factoryio/capturas/01_escena_3d_marcha.png}
+    \par\vspace{2pt}{\footnotesize (a) Escena 3D en marcha normal (\texttt{Conveyor\_M1} y baliza \texttt{H1\_Verde}).}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{../fase4_factoryio/capturas/02_evacuacion_parada.png}
+    \par\vspace{2pt}{\footnotesize (b) Secuencia de parada normal con evacuación temporizada de $\SI{2.0}{\second}$.}
+\end{minipage}\\[6pt]
+\begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{../fase4_factoryio/capturas/03_emergencia_bloqueo.png}
+    \par\vspace{2pt}{\footnotesize (c) Detención por emergencia o bloqueo en descarga (\texttt{H2\_Roja} activa).}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{../fase4_factoryio/capturas/04_telemetria_web.png}
+    \par\vspace{2pt}{\footnotesize (d) Panel web de telemetría (\texttt{127.0.0.1:8080}): LCD $4\times16$, I/O y latencia.}
+\end{minipage}
+\caption{Evidencias de co-simulación en tiempo real entre el gemelo digital 3D en Factory I/O y el controlador virtual Siemens LOGO!~24CE (Opción~A).}
+\label{fig:capturas_factoryio}
+\end{figure*}
+}{%
+\begin{center}
+\fbox{\parbox{0.94\columnwidth}{\footnotesize\textit{Nota de compilación:} Las capturas de co-simulación 3D y telemetría web (\texttt{01\_escena\_3d\_marcha.png}, \texttt{02\_evacuacion\_parada.png}, \texttt{03\_emergencia\_bloqueo.png}, \texttt{04\_telemetria\_web.png}) se incorporarán automáticamente en este punto en cuanto sean guardadas en \texttt{fase4\_factoryio/capturas/}.}}
+\end{center}
+}

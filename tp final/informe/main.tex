@@ -49,19 +49,17 @@ Respecto del anteproyecto preliminar, la ingeniería de detalle consolida los si
 
 \input{chapters/03_logica_logo}
 
-\section{Co-Simulación 3D en Factory I/O (Fase 4 --- Pendiente)}
-\label{sec:fase4_factoryio}
+\input{chapters/04_cosimulacion_factoryio}
 
-La integración final con el gemelo digital 3D en \textbf{Factory I/O} se encuentra asignada a la Fase~4 del proyecto (a cargo de Valentino Rao). Dicha etapa consumirá directamente la tabla de marcas de red ($NI_1\text{--}NI_7$, $NQ_1\text{--}NQ_4$) y direcciones de memoria variable (\texttt{V0.0}--\texttt{VW10}) definidas en la Sección~IV para enlazar la escena cinemática de la cinta transportadora, sus sensores fotoeléctricos y la botonera virtual con el servidor Ethernet S7 de LOGO! Soft Comfort (\texttt{127.0.0.1}, puerto TCP~\texttt{102}, TSAP~\texttt{02.00}), completando las pruebas de puesta en marcha virtual (\textit{Virtual Commissioning}) y telemetría web.
-
-\section{Conclusiones Parciales (Fases 1 a 3)}
+\section{Conclusiones}
 \label{sec:conclusiones}
 
-Las tres primeras fases del proyecto quedan verificadas cuantitativamente:
+El proyecto integra y verifica cuantitativamente sus cuatro fases de ingeniería y automatización:
 \begin{itemize}[leftmargin=*, noitemsep]
     \item El alimentador de $\SI{2.5}{\milli\metre\squared}$ Cu/PVC verifica el criterio térmico ($I_b = I_r = \SI{6.62}{\ampere} \le I_z = \SI{14.40}{\ampere}$ a $\SI{40}{\celsius}$ agrupado), las caídas de tensión en régimen ($0{,}553\% \ll 3\%$) y arranque ($1{,}777\% \ll 15\%$), y la solicitación adiabática al cortocircuito ($k^2 S^2 = \SI{82656.25}{\ampere\squared\second}$).
     \item La curva Clase~10 del guardamotor \texttt{-QM1} (\texttt{3RV2011-1HA10}) asegura el arranque directo ($I_a = \SI{43.01}{\ampere}$) sin disparos magnéticos intempestivos ($I_{rm} = \SI{104.0}{\ampere} = 2{,}42\,I_a$), mientras que la bobina de \texttt{-KM1} ($\SI{0.167}{\ampere}$) con diodo volante \texttt{3RT2916-1DG00} opera holgadamente dentro del límite de $\SI{0.30}{\ampere}$ del LOGO!~24CE.
-    \item Los esquemas vectoriales IEC~60617/81346 y la lógica FBD ($B_{001}\text{--}B_{032}$) validaron el $100\%$ de las pruebas funcionales de seguridad positiva, evacuación temporizada de $\SI{2.0}{\second}$, inhibición de rearranque automático y detección de atascos en descarga.
+    \item Los esquemas vectoriales IEC~60617/81346, la simulación en CADe\_SIMU y la lógica FBD en LOGO! Soft Comfort~V9.0 ($B_{001}\text{--}B_{032}$) validaron el $100\%$ de las pruebas de seguridad positiva, evacuación temporizada de $\SI{2.0}{\second}$, inhibición de rearranque automático y detección de atascos en descarga.
+    \item La arquitectura \textit{Software-in-the-Loop} (Opción~A) con servidor Modbus~TCP y telemetría web local reutiliza íntegramente el motor FBD verificado con latencias de ciclo muy inferiores a $\SI{50}{\milli\second}$, lista para su vinculación directa con la escena 3D en Factory~I/O.
 \end{itemize}
 
 \begin{thebibliography}{9}
